@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zest Hair · 总部管理后台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --neo:#39FF14;--neo-d:#00C010;
+  --neo-light:rgba(57,255,20,.1);--neo-light2:rgba(57,255,20,.06);
+  --bg:#f5f7f4;
+  --card:#ffffff;
+  --card2:#fafcfa;
+  --border:#e0e8e0;
+  --text:#1a2e1a;
+  --text2:#3a5a3a;
+  --muted:#7a9a7a;
+  --gold:#f59e0b;
+  --blue:#38bdf8;
+  --red:#ef4444;
+  --winter:#a78bfa;
+  --spring:#f97316;
+}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+.status{height:44px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.status-time{font-weight:600}
+.hdr{background:var(--card);padding:16px;border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(57,255,20,.05)}
+.hdr-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:12px}
+
+/* 城市/区域切换 */
+.city-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.city-tabs::-webkit-scrollbar{display:none}
+.city-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);color:var(--muted);white-space:nowrap;cursor:pointer;background:var(--card);transition:all .2s}
+.city-tab.active{border-color:var(--neo);color:var(--neo-d);background:var(--neo-light)}
+.city-tab .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
+.city-tab .dot.sh{background:#ef4444}
+.city-tab .dot.cd{background:#f59e0b}
+.city-tab .dot.km{background:#22c55e}
+.city-tab .dot.hq{background:var(--neo)}
+
+/* 导航卡片 */
+.nav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+.nav-card{text-align:center;padding:14px 4px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s}
+.nav-card:active{transform:scale(.96);background:var(--neo-light)}
+.nav-ic{font-size:24px;margin-bottom:6px}
+.nav-t{font-size:11px;color:var(--text2)}
+
+/* 内容区 */
+.content{padding:0 16px 80px}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-hdr-l{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--text)}
+.section-hdr-r{font-size:11px;color:var(--neo-d);cursor:pointer}
+
+/* 统计卡片 */
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat-card-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.stat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.stat-icon.green{background:var(--neo-light)}
+.stat-icon.gold{background:rgba(245,158,11,.1)}
+.stat-icon.blue{background:rgba(56,189,248,.1)}
+.stat-icon.red{background:rgba(239,68,68,.1)}
+.stat-title{font-size:12px;color:var(--muted)}
+.stat-value{font-size:24px;font-weight:700;color:var(--text)}
+.stat-change{padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;margin-left:auto}
+.stat-change.up{background:var(--neo-light);color:var(--neo-d)}
+.stat-change.down{background:rgba(239,68,68,.1);color:var(--red)}
+
+/* 大统计卡片 */
+.big-stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.big-stat-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.big-stat-info{flex:1}
+.big-stat-value{font-size:28px;font-weight:700;color:var(--text)}
+.big-stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+.big-stat-trend{margin-left:auto;text-align:right}
+.big-stat-trend-n{font-size:16px;font-weight:700;color:var(--neo-d)}
+.big-stat-trend-l{font-size:10px;color:var(--muted)}
+
+/* 门店卡片 */
+.store-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.store-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.store-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+.store-icon.sh{background:#ef4444}
+.store-icon.cd{background:#f59e0b}
+.store-icon.km{background:#22c55e}
+.store-info{flex:1}
+.store-name{font-size:14px;font-weight:600;color:var(--text)}
+.store-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.store-badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600}
+.store-badge.open{background:var(--neo-light);color:var(--neo-d)}
+.store-badge.warning{background:rgba(245,158,11,.1);color:var(--gold)}
+.store-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.store-stat{text-align:center;padding:8px;background:var(--card2);border-radius:8px}
+.store-stat-n{font-size:16px;font-weight:700;color:var(--neo-d)}
+.store-stat-l{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* 员工卡片 */
+.staff-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.st-av{width:50px;height:50px;border-radius:50%;border:2px solid var(--border);object-fit:cover;flex-shrink:0}
+.st-av.ss{border-color:var(--neo)}
+.st-av.s{border-color:#22c55e}
+.st-av.a{border-color:var(--blue)}
+.st-av.trainee{border-color:var(--gold)}
+.st-info{flex:1}
+.st-n{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.st-meta{font-size:11px;color:var(--muted)}
+.st-level{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;flex-shrink:0}
+.st-level.ss{background:var(--neo);color:#000}
+.st-level.s{background:var(--neo-light);color:var(--neo-d)}
+.st-level.a{background:rgba(56,189,248,.1);color:var(--blue)}
+.st-level.trainee{background:rgba(245,158,11,.1);color:var(--gold)}
+
+/* 库存卡片 */
+.inv-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.inv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.inv-title{font-size:14px;font-weight:600;color:var(--text)}
+.inv-badge{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600}
+.inv-badge.ok{background:var(--card2);color:var(--muted)}
+.inv-badge.low{background:rgba(239,68,68,.1);color:var(--red)}
+.inv-badge.warn{background:rgba(245,158,11,.1);color:var(--gold)}
+.inv-city{font-size:11px;color:var(--muted);margin-bottom:8px}
+.inv-body{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.inv-item{text-align:center;padding:8px;background:var(--card2);border-radius:8px}
+.inv-item-n{font-size:16px;font-weight:700;color:var(--neo-d)}
+.inv-item-l{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* 出入库记录 */
+.io-record{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.io-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.io-type{font-size:12px;font-weight:600;color:var(--text)}
+.io-type.in{color:var(--neo-d)}
+.io-type.out{color:var(--red)}
+.io-time{font-size:10px;color:var(--muted)}
+.io-body{display:flex;align-items:center;gap:8px}
+.io-item{font-size:12px;color:var(--text)}
+.io-qty{font-size:13px;font-weight:700;margin-left:auto}
+.io-qty.in{color:var(--neo-d)}
+.io-qty.out{color:var(--red)}
+
+/* 会员卡片 */
+.member-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.member-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.member-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.member-info{flex:1}
+.member-name{font-size:14px;font-weight:600;color:var(--text)}
+.member-id{font-size:11px;color:var(--muted)}
+.member-level{padding:3px 10px;border-radius:8px;font-size:11px;font-weight:600;flex-shrink:0}
+.member-level.diamond{background:var(--neo-light);color:var(--neo-d)}
+.member-level.gold{background:rgba(245,158,11,.1);color:var(--gold)}
+.member-level.silver{background:rgba(192,192,192,.2);color:#666}
+.member-stats{display:flex;gap:12px;margin-top:8px}
+.member-stat{font-size:12px;color:var(--muted)}
+.member-stat strong{color:var(--text)}
+
+/* 课程卡片 */
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.course-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.course-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.course-icon.bleach{background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(139,92,246,.1))}
+.course-icon.perm{background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(249,115,22,.1))}
+.course-icon.color{background:linear-gradient(135deg,rgba(57,255,20,.15),rgba(0,255,127,.1))}
+.course-title{font-size:14px;font-weight:600;color:var(--text)}
+.course-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.course-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.course-tag{padding:2px 8px;background:var(--card2);border-radius:6px;font-size:10px;color:var(--text2);border:1px solid var(--border)}
+.course-tag.required{background:var(--neo-light);color:var(--neo-d);border-color:var(--neo)}
+.course-progress{margin-top:10px}
+.cp-bar{width:100%;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.cp-fill{height:100%;background:var(--neo);border-radius:3px}
+.cp-text{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* 学徒卡片 */
+.trainee-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.trainee-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.trainee-av{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;flex-shrink:0}
+.trainee-info{flex:1}
+.trainee-n{font-size:14px;font-weight:600;color:var(--text)}
+.trainee-meta{font-size:11px;color:var(--muted)}
+.trainee-store{font-size:11px;color:var(--neo-d);margin-top:4px}
+.trainee-progress{margin-top:8px}
+.tp-bar{width:100%;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.tp-fill{height:100%;background:var(--neo);border-radius:3px}
+.tp-text{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* 推送卡片 */
+.push-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.push-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.push-icon{width:36px;height:36px;border-radius:10px;background:var(--neo-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.push-info{flex:1}
+.push-title{font-size:13px;font-weight:600;color:var(--text)}
+.push-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.push-target{padding:3px 8px;background:var(--card2);border-radius:6px;font-size:10px;color:var(--muted);flex-shrink:0}
+.push-target.diamond{background:var(--neo-light);color:var(--neo-d)}
+.push-target.gold{background:rgba(245,158,11,.1);color:var(--gold)}
+.push-content{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+.push-action{display:flex;gap:8px}
+.push-btn{flex:1;text-align:center;padding:8px;background:var(--card2);border-radius:6px;font-size:12px;color:var(--text2);cursor:pointer;border:none}
+.push-btn.primary{background:var(--neo);color:#000;font-weight:600}
+
+/* 价格维护 */
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.price-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.price-icon{width:36px;height:36px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.price-info{flex:1}
+.price-name{font-size:14px;font-weight:600;color:var(--text)}
+.price-city{font-size:11px;color:var(--muted)}
+.price-table{width:100%}
+.price-table th{font-size:11px;color:var(--muted);text-align:left;padding:6px 0;border-bottom:1px solid var(--border);font-weight:400}
+.price-table td{padding:8px 0;font-size:12px;border-bottom:1px dashed var(--border)}
+.price-table .city-col{color:var(--muted)}
+.price-table .price-col{font-weight:700;color:var(--neo-d)}
+.price-table .member-col{color:var(--gold)}
+
+/* Tab栏 */
+.tabbar{display:flex;background:var(--card);border-top:1px solid var(--border);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;z-index:100;padding:6px 0;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.tbi{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;font-size:10px;color:var(--muted);border:none;background:none}
+.tbi.active{color:var(--neo-d)}
+.tbi .ic{font-size:22px}
+.page{display:none;padding:0}
+.page.active{display:block}
+
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--text);color:var(--neo);padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;z-index:3000;white-space:nowrap;border:1px solid var(--neo)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.div{height:8px;background:transparent}
+
+/* 按钮 */
+.action-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;background:var(--neo);color:#000;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-bottom:10px}
+.action-btn.secondary{background:var(--card);color:var(--text2);border:1px solid var(--border)}
+.action-btn.small{padding:8px;font-size:12px;width:auto}
+
+/* 筛选标签 */
+.filter-tags{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+.filter-tags::-webkit-scrollbar{display:none}
+.filter-tag{padding:5px 12px;border-radius:10px;font-size:11px;white-space:nowrap;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--card);transition:all .2s;flex-shrink:0}
+.filter-tag.active{border-color:var(--neo);color:var(--neo-d);background:var(--neo-light)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span class="status-time" id="clock">09:00</span><span>📶</span></div>
+
+  <!-- 首页 -->
+  <div class="page active" id="pg-home">
+    <div class="hdr">
+      <div class="hdr-title">🏢 Zest Hair 总部管理后台</div>
+      <div class="city-tabs">
+        <div class="city-tab active" onclick="switchCity('all',this)"><span class="dot hq"></span>总部视图</div>
+        <div class="city-tab" onclick="switchCity('sh',this)"><span class="dot sh"></span>上海</div>
+        <div class="city-tab" onclick="switchCity('cd',this)"><span class="dot cd"></span>成都</div>
+        <div class="city-tab" onclick="switchCity('km',this)"><span class="dot km"></span>昆明</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <!-- 核心数据 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">📊 核心经营数据</div>
+        <div class="section-hdr-r">实时更新</div>
+      </div>
+      
+      <div class="big-stat-card">
+        <div class="big-stat-icon" style="background:var(--neo-light)">💰</div>
+        <div class="big-stat-info">
+          <div class="big-stat-value">¥286,800</div>
+          <div class="big-stat-label">本月总营收</div>
+        </div>
+        <div class="big-stat-trend">
+          <div class="big-stat-trend-n">+18%</div>
+          <div class="big-stat-trend-l">环比增长</div>
+        </div>
+      </div>
+      
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon green">👥</div>
+            <div class="stat-title">今日到店</div>
+          </div>
+          <div class="stat-value">86</div>
+          <div class="stat-change up" style="margin-left:0">+12%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon gold">💳</div>
+            <div class="stat-title">会员消费</div>
+          </div>
+          <div class="stat-value">¥42,600</div>
+          <div class="stat-change up" style="margin-left:0">+8%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon blue">⭐</div>
+            <div class="stat-title">新增会员</div>
+          </div>
+          <div class="stat-value">12</div>
+          <div class="stat-change up" style="margin-left:0">+5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon red">📦</div>
+            <div class="stat-title">库存预警</div>
+          </div>
+          <div class="stat-value" style="color:var(--red)">3</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">需及时补货</div>
+        </div>
+      </div>
+
+      <!-- 库存预警 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">⚠️ 库存预警</div>
+        <div class="section-hdr-r" onclick="switchTab('inventory')">库存管理 ›</div>
+      </div>
+      <div class="inv-card">
+        <div class="inv-header">
+          <div class="inv-title">🧴 染发剂（欧莱雅）</div>
+          <div class="inv-badge low">⚠️ 库存不足</div>
+        </div>
+        <div class="inv-city">上海仓：12支 · 成都仓：8支 · 昆明仓：5支（均低于最低库存30支）</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="action-btn small" style="margin:0;flex:1" onclick="showToast('发起采购申请')">发起采购</button>
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="showToast('查看详情')">调拨</button>
+        </div>
+      </div>
+
+      <!-- 各门店今日数据 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">🏪 各门店今日数据</div>
+        <div class="section-hdr-r">实时</div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon sh">沪</div>
+          <div class="store-info">
+            <div class="store-name">上海静安寺店</div>
+            <div class="store-meta">营业时间：10:00-22:00</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">18</div><div class="store-stat-l">今日到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥8,680</div><div class="store-stat-l">今日营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">24</div><div class="store-stat-l">明日预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">2</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon cd">川</div>
+          <div class="store-info">
+            <div class="store-name">成都太古里店</div>
+            <div class="store-meta">营业时间：10:00-22:00</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">12</div><div class="store-stat-l">今日到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥5,420</div><div class="store-stat-l">今日营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">18</div><div class="store-stat-l">明日预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">1</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon km">云</div>
+          <div class="store-info">
+            <div class="store-name">昆明恒隆广场店</div>
+            <div class="store-meta">营业时间：10:00-21:00</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">8</div><div class="store-stat-l">今日到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥3,260</div><div class="store-stat-l">今日营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">12</div><div class="store-stat-l">明日预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">0</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 门店管理 -->
+  <div class="page" id="pg-stores">
+    <div class="hdr">
+      <div class="hdr-title">🏪 门店管理</div>
+      <div class="city-tabs">
+        <div class="city-tab active" onclick="filterStores('all',this)">全部门店</div>
+        <div class="city-tab" onclick="filterStores('sh',this)"><span class="dot sh"></span>上海</div>
+        <div class="city-tab" onclick="filterStores('cd',this)"><span class="dot cd"></span>成都</div>
+        <div class="city-tab" onclick="filterStores('km',this)"><span class="dot km"></span>昆明</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <!-- 上海静安寺店 -->
+      <div class="store-card" data-city="sh">
+        <div class="store-header">
+          <div class="store-icon sh">沪</div>
+          <div class="store-info">
+            <div class="store-name">上海静安寺店</div>
+            <div class="store-meta">上海市静安区南京西路1266号 · 营业中</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        
+        <!-- 今日数据 -->
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">📊 今日数据</div>
+        <div class="store-stats" style="margin-bottom:12px">
+          <div class="store-stat"><div class="store-stat-n">¥8,680</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">18</div><div class="store-stat-l">到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">24</div><div class="store-stat-l">预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">3</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+        
+        <!-- 造型师 -->
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px">✂️ 造型师团队（4人）</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto">
+          <div style="flex-shrink:0;text-align:center;padding:8px;background:var(--card2);border-radius:8px;min-width:60px">
+            <img src="https://i.pravatar.cc/48?img=11" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--neo)">
+            <div style="font-size:11px;font-weight:600;color:var(--text);margin-top:4px">阿杰</div>
+            <div style="font-size:9px;color:var(--neo-d)">SS级</div>
+          </div>
+          <div style="flex-shrink:0;text-align:center;padding:8px;background:var(--card2);border-radius:8px;min-width:60px">
+            <img src="https://i.pravatar.cc/48?img=16" style="width:36px;height:36px;border-radius:50%;border:2px solid #22c55e">
+            <div style="font-size:11px;font-weight:600;color:var(--text);margin-top:4px">小米</div>
+            <div style="font-size:9px;color:#22c55e">S级</div>
+          </div>
+          <div style="flex-shrink:0;text-align:center;padding:8px;background:var(--card2);border-radius:8px;min-width:60px">
+            <img src="https://i.pravatar.cc/48?img=32" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--blue)">
+            <div style="font-size:11px;font-weight:600;color:var(--text);margin-top:4px">阿强</div>
+            <div style="font-size:9px;color:var(--blue)">A级</div>
+          </div>
+          <div style="flex-shrink:0;text-align:center;padding:8px;background:var(--card2);border-radius:8px;min-width:60px">
+            <img src="https://i.pravatar.cc/48?img=33" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--gold)">
+            <div style="font-size:11px;font-weight:600;color:var(--text);margin-top:4px">小王</div>
+            <div style="font-size:9px;color:var(--gold)">学徒</div>
+          </div>
+        </div>
+        
+        <div style="display:flex;gap:8px">
+          <button class="action-btn small" style="margin:0;flex:1" onclick="switchTab('finance')">📊 财务报表</button>
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="switchTab('staff')">👥 人员</button>
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="switchTab('inventory')">📦 库存</button>
+        </div>
+      </div>
+
+      <!-- 成都太古里店 -->
+      <div class="store-card" data-city="cd">
+        <div class="store-header">
+          <div class="store-icon cd">川</div>
+          <div class="store-info">
+            <div class="store-name">成都太古里店</div>
+            <div class="store-meta">成都市锦江区太古里 · 营业中 · 支持韩国色彩测试</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">¥5,420</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">12</div><div class="store-stat-l">到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">18</div><div class="store-stat-l">预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">1</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="action-btn small" style="margin:0;flex:1" onclick="switchTab('finance')">📊 财务报表</button>
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="switchTab('staff')">👥 人员</button>
+        </div>
+      </div>
+
+      <!-- 昆明恒隆广场店 -->
+      <div class="store-card" data-city="km">
+        <div class="store-header">
+          <div class="store-icon km">云</div>
+          <div class="store-info">
+            <div class="store-name">昆明恒隆广场店</div>
+            <div class="store-meta">昆明市盘龙区恒隆广场 · 营业中</div>
+          </div>
+          <div class="store-badge open">营业中</div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">¥3,260</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">8</div><div class="store-stat-l">到店</div></div>
+          <div class="store-stat"><div class="store-stat-n">12</div><div class="store-stat-l">预约</div></div>
+          <div class="store-stat"><div class="store-stat-n">0</div><div class="store-stat-l">库存预警</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="action-btn small" style="margin:0;flex:1" onclick="switchTab('finance')">📊 财务报表</button>
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="switchTab('staff')">👥 人员</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 库存管理 -->
+  <div class="page" id="pg-inventory">
+    <div class="hdr">
+      <div class="hdr-title">📦 库存管理</div>
+      <div class="city-tabs">
+        <div class="city-tab active" onclick="filterInvCity('all',this)">全部仓库</div>
+        <div class="city-tab" onclick="filterInvCity('sh',this)"><span class="dot sh"></span>上海仓</div>
+        <div class="city-tab" onclick="filterInvCity('cd',this)"><span class="dot cd"></span>成都仓</div>
+        <div class="city-tab" onclick="filterInvCity('km',this)"><span class="dot km"></span>昆明仓</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <button class="action-btn secondary" style="margin-top:16px" onclick="showToast('发起采购申请')">➕ 新建采购申请</button>
+      <button class="action-btn secondary" style="margin-bottom:16px" onclick="showToast('打开调拨页面')">🔄 仓库调拨</button>
+
+      <!-- 总部出入库记录 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">📋 总部出入库记录</div>
+        <div class="section-hdr-r">最近</div>
+      </div>
+      <div class="io-record">
+        <div class="io-header">
+          <div class="io-type in">📥 入库</div>
+          <div class="io-time">04-23 09:30</div>
+        </div>
+        <div class="io-body">
+          <div class="io-item">护发素（资生堂）50支 → 上海仓</div>
+          <div class="io-qty in">+50</div>
+        </div>
+      </div>
+      <div class="io-record">
+        <div class="io-header">
+          <div class="io-type out">📤 出库</div>
+          <div class="io-time">04-23 10:15</div>
+        </div>
+        <div class="io-body">
+          <div class="io-item">染发剂（欧莱雅）5支 → 上海静安寺店</div>
+          <div class="io-qty out">-5</div>
+        </div>
+      </div>
+
+      <!-- 各地仓库库存 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">🏭 各地仓库库存</div>
+      </div>
+
+      <div class="inv-card">
+        <div class="inv-header">
+          <div class="inv-title">🧴 染发剂（欧莱雅）</div>
+          <div class="inv-badge low">⚠️ 需补货</div>
+        </div>
+        <div class="inv-city">总部统一采购 · 单价：¥50/支</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:#ef4444">12支</div>
+            <div style="font-size:10px;color:var(--muted)">上海仓 ⚠️</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--gold)">8支</div>
+            <div style="font-size:10px;color:var(--muted)">成都仓 ⚠️</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--red)">5支</div>
+            <div style="font-size:10px;color:var(--muted)">昆明仓 ⚠️</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted)">最低库存：30支/仓 · 建议采购：100支</div>
+      </div>
+
+      <div class="inv-card">
+        <div class="inv-header">
+          <div class="inv-title">💆 护发素（资生堂）</div>
+          <div class="inv-badge ok">正常</div>
+        </div>
+        <div class="inv-city">总部统一采购 · 单价：¥80/支</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">45支</div>
+            <div style="font-size:10px;color:var(--muted)">上海仓</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">32支</div>
+            <div style="font-size:10px;color:var(--muted)">成都仓</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">28支</div>
+            <div style="font-size:10px;color:var(--muted)">昆明仓</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-card">
+        <div class="inv-header">
+          <div class="inv-title">🔥 烫发剂（玫丽盼）</div>
+          <div class="inv-badge ok">正常</div>
+        </div>
+        <div class="inv-city">总部统一采购 · 单价：¥120/支</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">28支</div>
+            <div style="font-size:10px;color:var(--muted)">上海仓</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">20支</div>
+            <div style="font-size:10px;color:var(--muted)">成都仓</div>
+          </div>
+          <div style="text-align:center;padding:10px;background:var(--card2);border-radius:8px">
+            <div style="font-size:12px;font-weight:700;color:var(--neo-d)">15支</div>
+            <div style="font-size:10px;color:var(--muted)">昆明仓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 员工培训 -->
+  <div class="page" id="pg-training">
+    <div class="hdr">
+      <div class="hdr-title">🎓 员工培训与学徒管理</div>
+    </div>
+    
+    <div class="content">
+      <!-- 培训课程 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">📚 培训课程库</div>
+        <div class="section-hdr-r" onclick="showToast('添加新课程')">添加课程 ›</div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-header">
+          <div class="course-icon bleach">💜</div>
+          <div>
+            <div class="course-title">巴黎画染高级技法</div>
+            <div class="course-meta">讲师：阿杰 · 8课时 · 已学习 45人</div>
+          </div>
+        </div>
+        <div class="course-tags">
+          <span class="course-tag required">必修</span>
+          <span class="course-tag">漂染技术</span>
+          <span class="course-tag">高级</span>
+        </div>
+        <div class="course-progress">
+          <div class="cp-bar"><div class="cp-fill" style="width:60%"></div></div>
+          <div class="cp-text">完成度 60% · 学习人数：45/60</div>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-header">
+          <div class="course-icon color">🎨</div>
+          <div>
+            <div class="course-title">韩国四季色彩基础课程</div>
+            <div class="course-meta">讲师：Min · 8课时 · 已学习 28人</div>
+          </div>
+        </div>
+        <div class="course-tags">
+          <span class="course-tag required">必修</span>
+          <span class="course-tag">色彩理论</span>
+          <span class="course-tag">初级</span>
+        </div>
+        <div class="course-progress">
+          <div class="cp-bar"><div class="cp-fill" style="width:40%"></div></div>
+          <div class="cp-text">完成度 40% · 学习人数：28/50</div>
+        </div>
+      </div>
+
+      <div class="course-card">
+        <div class="course-header">
+          <div class="course-icon perm">🔥</div>
+          <div>
+            <div class="course-title">烫发技术进阶课程</div>
+            <div class="course-meta">讲师：小米 · 6课时 · 已学习 32人</div>
+          </div>
+        </div>
+        <div class="course-tags">
+          <span class="course-tag required">必修</span>
+          <span class="course-tag">烫发技术</span>
+          <span class="course-tag">中级</span>
+        </div>
+        <div class="course-progress">
+          <div class="cp-bar"><div class="cp-fill" style="width:75%"></div></div>
+          <div class="cp-text">完成度 75% · 学习人数：32/40</div>
+        </div>
+      </div>
+
+      <!-- 学徒管理 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">👶 学徒管理</div>
+        <div class="section-hdr-r">在培 4 人</div>
+      </div>
+
+      <div class="trainee-card">
+        <div class="trainee-header">
+          <img src="https://i.pravatar.cc/72?img=33" class="trainee-av">
+          <div class="trainee-info">
+            <div class="trainee-n">小王 <span class="st-level trainee" style="padding:1px 6px;font-size:9px">学徒</span></div>
+            <div class="trainee-meta">入职：2026-03-01 · 导师：阿杰</div>
+          </div>
+        </div>
+        <div class="trainee-store">📍 上海静安寺店</div>
+        <div class="trainee-progress">
+          <div class="tp-bar"><div class="tp-fill" style="width:65%"></div></div>
+          <div class="tp-text">课程进度：65% · 已完成：四季色彩基础(3/5)</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="showToast('查看作业')">📋 作业</button>
+          <button class="action-btn small" style="margin:0;flex:1" onclick="showToast('点评作业')">✏️ 点评</button>
+        </div>
+      </div>
+
+      <div class="trainee-card">
+        <div class="trainee-header">
+          <img src="https://i.pravatar.cc/72?img=40" class="trainee-av">
+          <div class="trainee-info">
+            <div class="trainee-n">小林 <span class="st-level trainee" style="padding:1px 6px;font-size:9px">学徒</span></div>
+            <div class="trainee-meta">入职：2026-02-15 · 导师：Min</div>
+          </div>
+        </div>
+        <div class="trainee-store">📍 成都太古里店</div>
+        <div class="trainee-progress">
+          <div class="tp-bar"><div class="tp-fill" style="width:82%"></div></div>
+          <div class="tp-text">课程进度：82% · 即将结业考核</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="action-btn small secondary" style="margin:0;flex:1" onclick="showToast('查看作业')">📋 作业</button>
+          <button class="action-btn small" style="margin:0;flex:1" onclick="showToast('预约考核')">📝 考核</button>
+        </div>
+      </div>
+
+      <div class="trainee-card">
+        <div class="trainee-header">
+          <img src="https://i.pravatar.cc/72?img=45" class="trainee-av">
+          <div class="trainee-info">
+            <div class="trainee-n">小李 <span class="st-level trainee" style="padding:1px 6px;font-size:9px">学徒</span></div>
+            <div class="trainee-meta">入职：2026-04-01 · 导师：小米</div>
+          </div>
+        </div>
+        <div class="trainee-store">📍 上海静安寺店</div>
+        <div class="trainee-progress">
+          <div class="tp-bar"><div class="tp-fill" style="width:25%"></div></div>
+          <div class="tp-text">课程进度：25% · 正在学习：基础剪发</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 会员管理 -->
+  <div class="page" id="pg-members">
+    <div class="hdr">
+      <div class="hdr-title">👥 会员管理</div>
+      <div class="filter-tags">
+        <div class="filter-tag active" onclick="filterMemberLevel(this, 'all')">全部会员</div>
+        <div class="filter-tag" onclick="filterMemberLevel(this, 'diamond')">💎钻卡</div>
+        <div class="filter-tag" onclick="filterMemberLevel(this, 'gold')">🏅金卡</div>
+        <div class="filter-tag" onclick="filterMemberLevel(this, 'silver')">🥈银卡</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <!-- 会员统计 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">📊 会员概览</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon gold">💎</div>
+            <div class="stat-title">钻卡会员</div>
+          </div>
+          <div class="stat-value">86</div>
+          <div style="font-size:10px;color:var(--muted)">本月新增 5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon blue">🏅</div>
+            <div class="stat-title">金卡会员</div>
+          </div>
+          <div class="stat-value">246</div>
+          <div style="font-size:10px;color:var(--muted)">本月新增 12</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon" style="background:rgba(192,192,192,.2)">🥈</div>
+            <div class="stat-title">银卡会员</div>
+          </div>
+          <div class="stat-value">528</div>
+          <div style="font-size:10px;color:var(--muted)">本月新增 28</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon green">💰</div>
+            <div class="stat-title">会员储值</div>
+          </div>
+          <div class="stat-value">¥86.8万</div>
+          <div style="font-size:10px;color:var(--neo-d)">+12%</div>
+        </div>
+      </div>
+
+      <!-- 活动推送 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">📢 会员活动推送</div>
+        <div class="section-hdr-r" onclick="showToast('创建新活动')">新建活动 ›</div>
+      </div>
+      <div class="push-card">
+        <div class="push-header">
+          <div class="push-icon">🎁</div>
+          <div class="push-info">
+            <div class="push-title">冬型人专属优惠月</div>
+            <div class="push-meta">有效期：04.01-04.30 · 已推送 1,280 人</div>
+          </div>
+          <div class="push-target diamond">💎钻卡</div>
+        </div>
+        <div class="push-content">🎉 活动期间，冬型人顾客到店享受巴黎画染、挑染项目8折优惠，并赠送冷色调护理套装一份！</div>
+        <div class="push-action">
+          <button class="push-btn primary" onclick="showToast('已推送至目标会员 ✓')">📤 立即推送</button>
+          <button class="push-btn" onclick="showToast('查看详情')">📋 详情</button>
+        </div>
+      </div>
+      <div class="push-card">
+        <div class="push-header">
+          <div class="push-icon">🎁</div>
+          <div class="push-info">
+            <div class="push-title">新客首次到店礼</div>
+            <div class="push-meta">长期有效 · 已推送 456 人</div>
+          </div>
+          <div class="push-target">全部</div>
+        </div>
+        <div class="push-content">🌟 新会员首次到店，享受精剪项目5折优惠，并免费获得一次头皮检测服务！</div>
+        <div class="push-action">
+          <button class="push-btn primary" onclick="showToast('已推送 ✓')">📤 推送</button>
+          <button class="push-btn" onclick="showToast('查看详情')">📋 详情</button>
+        </div>
+      </div>
+
+      <!-- 会员列表 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">💎 钻卡会员</div>
+        <div class="section-hdr-r">86人</div>
+      </div>
+      <div class="member-card">
+        <div class="member-header">
+          <img src="https://i.pravatar.cc/72?img=25" class="member-av">
+          <div class="member-info">
+            <div class="member-name">李小姐</div>
+            <div class="member-id">会员号：ZH20240001 · 创建：2024-01-15</div>
+          </div>
+          <div class="member-level diamond">💎钻卡</div>
+        </div>
+        <div class="member-stats">
+          <div class="member-stat">储值余额：<strong>¥680</strong></div>
+          <div class="member-stat">积分：<strong>4,860</strong></div>
+          <div class="member-stat">累计消费：<strong>¥28,680</strong></div>
+        </div>
+      </div>
+      <div class="member-card">
+        <div class="member-header">
+          <img src="https://i.pravatar.cc/72?img=30" class="member-av">
+          <div class="member-info">
+            <div class="member-name">王女士</div>
+            <div class="member-id">会员号：ZH20240012 · 创建：2024-02-20</div>
+          </div>
+          <div class="member-level diamond">💎钻卡</div>
+        </div>
+        <div class="member-stats">
+          <div class="member-stat">储值余额：<strong>¥1,200</strong></div>
+          <div class="member-stat">积分：<strong>6,240</strong></div>
+          <div class="member-stat">累计消费：<strong>¥42,800</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 价格维护 -->
+  <div class="page" id="pg-pricing">
+    <div class="hdr">
+      <div class="hdr-title">💰 服务与产品价格维护</div>
+      <div class="city-tabs">
+        <div class="city-tab active" onclick="filterPriceCity('all',this)">全国统一定价</div>
+        <div class="city-tab" onclick="filterPriceCity('sh',this)"><span class="dot sh"></span>上海</div>
+        <div class="city-tab" onclick="filterPriceCity('cd',this)"><span class="dot cd"></span>成都</div>
+        <div class="city-tab" onclick="filterPriceCity('km',this)"><span class="dot km"></span>昆明</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <button class="action-btn secondary" style="margin-top:16px" onclick="showToast('进入编辑模式')">✏️ 编辑价格</button>
+
+      <!-- 服务项目定价 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">✂️ 服务项目定价</div>
+      </div>
+      <div class="price-card">
+        <div class="price-header">
+          <div class="price-icon">✂️</div>
+          <div class="price-info">
+            <div class="price-name">精剪</div>
+            <div class="price-city">基础理发服务</div>
+          </div>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr><th>门店</th><th>原价</th><th>钻卡</th><th>金卡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="city-col">上海静安寺店</td><td class="price-col">¥128</td><td class="member-col">¥90</td><td class="member-col">¥108</td></tr>
+            <tr><td class="city-col">成都太古里店</td><td class="price-col">¥108</td><td class="member-col">¥76</td><td class="member-col">¥90</td></tr>
+            <tr><td class="city-col">昆明恒隆广场店</td><td class="price-col">¥88</td><td class="member-col">¥62</td><td class="member-col">¥74</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="price-card">
+        <div class="price-header">
+          <div class="price-icon">🎨</div>
+          <div class="price-info">
+            <div class="price-name">巴黎画染（高级）</div>
+            <div class="price-city">含全套服务 · 约4-5小时</div>
+          </div>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr><th>门店</th><th>原价</th><th>钻卡</th><th>金卡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="city-col">上海静安寺店</td><td class="price-col">¥1,680</td><td class="member-col">¥1,176</td><td class="member-col">¥1,344</td></tr>
+            <tr><td class="city-col">成都太古里店</td><td class="price-col">¥1,480</td><td class="member-col">¥1,036</td><td class="member-col">¥1,184</td></tr>
+            <tr><td class="city-col">昆明恒隆广场店</td><td class="price-col">¥1,280</td><td class="member-col">¥896</td><td class="member-col">¥1,024</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="price-card">
+        <div class="price-header">
+          <div class="price-icon">🎨</div>
+          <div class="price-info">
+            <div class="price-name">韩国色彩测试（线下）</div>
+            <div class="price-city">专业色彩诊断 · 约30分钟</div>
+          </div>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr><th>门店</th><th>原价</th><th>钻卡</th><th>金卡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="city-col">成都太古里店</td><td class="price-col">¥298</td><td class="member-col">¥298</td><td class="member-col">¥298</td></tr>
+            <tr><td colspan="4" style="font-size:11px;color:var(--muted);text-align:center">仅成都太古里店提供韩国色彩测试服务</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 产品定价 -->
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">🧴 周边产品定价</div>
+      </div>
+      <div class="price-card">
+        <div class="price-header">
+          <div class="price-icon">🧴</div>
+          <div class="price-info">
+            <div class="price-name">冷色调护色洗护套装</div>
+            <div class="price-city">冬型人专属 · 含洗发水+护发素+发膜</div>
+          </div>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr><th>适用门店</th><th>售价</th><th>钻卡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="city-col">全国门店</td><td class="price-col">¥198</td><td class="member-col">¥168</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="price-card">
+        <div class="price-header">
+          <div class="price-icon">💆</div>
+          <div class="price-info">
+            <div class="price-name">紫色护发素（去黄）</div>
+            <div class="price-city">冷色调护理 · 150ml</div>
+          </div>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr><th>适用门店</th><th>售价</th><th>钻卡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="city-col">全国门店</td><td class="price-col">¥128</td><td class="member-col">¥108</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 财务 -->
+  <div class="page" id="pg-finance">
+    <div class="hdr">
+      <div class="hdr-title">💰 财务数据总览</div>
+      <div class="city-tabs">
+        <div class="city-tab active" onclick="filterFinanceCity('all',this)">全部门店</div>
+        <div class="city-tab" onclick="filterFinanceCity('sh',this)"><span class="dot sh"></span>上海</div>
+        <div class="city-tab" onclick="filterFinanceCity('cd',this)"><span class="dot cd"></span>成都</div>
+        <div class="city-tab" onclick="filterFinanceCity('km',this)"><span class="dot km"></span>昆明</div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <div class="section-hdr" style="margin-top:16px">
+        <div class="section-hdr-l">📊 本月财务汇总</div>
+        <div class="section-hdr-r">04月</div>
+      </div>
+      
+      <div class="big-stat-card">
+        <div class="big-stat-icon" style="background:var(--neo-light)">💰</div>
+        <div class="big-stat-info">
+          <div class="big-stat-value">¥286,800</div>
+          <div class="big-stat-label">本月总营收</div>
+        </div>
+        <div class="big-stat-trend">
+          <div class="big-stat-trend-n">+18%</div>
+          <div class="big-stat-trend-l">环比增长</div>
+        </div>
+      </div>
+      
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon green">💳</div>
+            <div class="stat-title">服务收入</div>
+          </div>
+          <div class="stat-value">¥256,200</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon blue">🛒</div>
+            <div class="stat-title">产品销售</div>
+          </div>
+          <div class="stat-value">¥30,600</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon gold">👥</div>
+            <div class="stat-title">会员充值</div>
+          </div>
+          <div class="stat-value">¥42,800</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-icon red">📦</div>
+            <div class="stat-title">库存成本</div>
+          </div>
+          <div class="stat-value">¥48,600</div>
+        </div>
+      </div>
+
+      <!-- 各门店营收 -->
+      <div class="section-hdr">
+        <div class="section-hdr-l">🏪 各门店本月营收</div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon sh">沪</div>
+          <div class="store-info">
+            <div class="store-name">上海静安寺店</div>
+            <div class="store-meta">本月到店 486 人 · 预约 628 人</div>
+          </div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">¥156,800</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">54.7%</div><div class="store-stat-l">占比</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥9,800</div><div class="store-stat-l">库存成本</div></div>
+          <div class="store-stat"><div class="store-stat-n">38.6%</div><div class="store-stat-l">毛利率</div></div>
+        </div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon cd">川</div>
+          <div class="store-info">
+            <div class="store-name">成都太古里店</div>
+            <div class="store-meta">本月到店 328 人 · 预约 412 人</div>
+          </div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">¥86,400</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">30.1%</div><div class="store-stat-l">占比</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥5,200</div><div class="store-stat-l">库存成本</div></div>
+          <div class="store-stat"><div class="store-stat-n">40.2%</div><div class="store-stat-l">毛利率</div></div>
+        </div>
+      </div>
+      <div class="store-card">
+        <div class="store-header">
+          <div class="store-icon km">云</div>
+          <div class="store-info">
+            <div class="store-name">昆明恒隆广场店</div>
+            <div class="store-meta">本月到店 186 人 · 预约 228 人</div>
+          </div>
+        </div>
+        <div class="store-stats">
+          <div class="store-stat"><div class="store-stat-n">¥43,600</div><div class="store-stat-l">营收</div></div>
+          <div class="store-stat"><div class="store-stat-n">15.2%</div><div class="store-stat-l">占比</div></div>
+          <div class="store-stat"><div class="store-stat-n">¥2,800</div><div class="store-stat-l">库存成本</div></div>
+          <div class="store-stat"><div class="store-stat-n">35.6%</div><div class="store-stat-l">毛利率</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的 -->
+  <div class="page" id="pg-mine">
+    <div class="hdr" style="text-align:center;padding:24px 16px">
+      <img src="https://i.pravatar.cc/72?img=8" style="width:72px;height:72px;border-radius:50%;border:3px solid var(--neo);margin-bottom:12px">
+      <div style="font-size:18px;font-weight:700;color:var(--text)">管理员</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">总部运营中心 · 超级管理员</div>
+    </div>
+    
+    <div class="content">
+      <div class="nav-grid" style="padding:16px">
+        <div class="nav-card" onclick="switchTab('home')"><div class="nav-ic">🏠</div><div class="nav-t">首页</div></div>
+        <div class="nav-card" onclick="switchTab('stores')"><div class="nav-ic">🏪</div><div class="nav-t">门店</div></div>
+        <div class="nav-card" onclick="switchTab('inventory')"><div class="nav-ic">📦</div><div class="nav-t">库存</div></div>
+        <div class="nav-card" onclick="switchTab('training')"><div class="nav-ic">🎓</div><div class="nav-t">培训</div></div>
+        <div class="nav-card" onclick="switchTab('members')"><div class="nav-ic">👥</div><div class="nav-t">会员</div></div>
+        <div class="nav-card" onclick="switchTab('pricing')"><div class="nav-ic">💰</div><div class="nav-t">价格</div></div>
+        <div class="nav-card" onclick="switchTab('finance')"><div class="nav-ic">📊</div><div class="nav-t">财务</div></div>
+        <div class="nav-card" onclick="showToast('设置')"><div class="nav-ic">⚙️</div><div class="nav-t">设置</div></div>
+      </div>
+      
+      <button class="action-btn secondary" onclick="showToast('退出登录')">🚪 退出登录</button>
+    </div>
+  </div>
+
+  <!-- Tab栏 -->
+  <div class="tabbar">
+    <button class="tbi active" onclick="switchTab('home',this)"><span class="ic">🏠</span><span>首页</span></button>
+    <button class="tbi" onclick="switchTab('stores',this)"><span class="ic">🏪</span><span>门店</span></button>
+    <button class="tbi" onclick="switchTab('inventory',this)"><span class="ic">📦</span><span>库存</span></button>
+    <button class="tbi" onclick="switchTab('training',this)"><span class="ic">🎓</span><span>培训</span></button>
+    <button class="tbi" onclick="switchTab('members',this)"><span class="ic">👥</span><span>会员</span></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Tab切换
+function switchTab(tab,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  var t=document.getElementById('pg-'+tab);
+  if(t){t.classList.add('active');t.scrollTop=0;}
+  document.querySelectorAll('.tbi').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// 城市筛选
+function switchCity(city,btn){
+  document.querySelectorAll('.city-tabs .city-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  showToast('切换到' + (city==='all'?'总部视图':(city==='sh'?'上海':(city==='cd'?'成都':'昆明'))));
+}
+
+function filterStores(city,btn){
+  document.querySelectorAll('.hdr .city-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function filterInvCity(city,btn){
+  document.querySelectorAll('.hdr .city-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function filterMemberLevel(btn,level){
+  btn.closest('.filter-tags').querySelectorAll('.filter-tag').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function filterPriceCity(city,btn){
+  document.querySelectorAll('.hdr .city-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function filterFinanceCity(city,btn){
+  document.querySelectorAll('.hdr .city-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000);}
+function updateClock(){var now=new Date();document.getElementById('clock').textContent=now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
+updateClock();setInterval(updateClock,60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zest Hair · 顾客端</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --neo:#39FF14;--neo2:#00FF7F;--neo3:#7FFF00;
+  --neo-d:#00C010;
+  --neo-light:rgba(57,255,20,.1);--neo-light2:rgba(57,255,20,.06);
+  --bg:#f5f7f4;
+  --card:#ffffff;
+  --card2:#fafcfa;
+  --border:#e0e8e0;
+  --text:#1a2e1a;
+  --text2:#3a5a3a;
+  --muted:#7a9a7a;
+  --gold:#f59e0b;
+  --blue:#38bdf8;
+  --red:#ef4444;
+  --winter:#a78bfa;
+  --spring:#f97316;
+  --summer:#f472b6;
+  --autumn:#eab308;
+}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+.status{height:44px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.status-time{font-weight:600}
+.home-hdr{background:var(--card);padding:16px 16px 0;border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(57,255,20,.05)}
+.home-usr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.usr-l{display:flex;align-items:center;gap:10px}
+.usr-av{width:44px;height:44px;border-radius:50%;border:2px solid var(--neo);padding:2px;background:var(--card)}
+.usr-n{font-size:16px;font-weight:700;color:var(--text)}
+.usr-v{font-size:11px;color:var(--neo-d);background:var(--neo-light);padding:2px 8px;border-radius:8px}
+.usr-msg{font-size:22px;position:relative;cursor:pointer}
+.usr-msg span{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--red);border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+
+/* 城市切换器 - 简化版 */
+.city-switcher{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.city-btn{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);color:var(--muted);white-space:nowrap;cursor:pointer;background:var(--card);transition:all .2s}
+.city-btn.active{border-color:var(--neo);color:var(--neo-d);background:var(--neo-light)}
+
+/* 色彩类型标签 */
+.color-type{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--card);border-radius:20px;border:1px solid var(--neo)}
+.color-type .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.color-type .season{font-size:11px;font-weight:600;color:var(--text)}
+.color-type.winter .dot{background:var(--winter)}
+.color-type.spring .dot{background:var(--spring)}
+.color-type.summer .dot{background:var(--summer)}
+.color-type.autumn .dot{background:var(--autumn)}
+
+.search{background:var(--card2);border:1px solid var(--border);border-radius:24px;padding:10px 16px;margin:14px 0;display:flex;align-items:center;gap:8px}
+.search input{border:none;outline:none;background:transparent;font-size:14px;flex:1;color:var(--text)}
+.search input::placeholder{color:var(--muted)}
+.banner{background:linear-gradient(135deg,#f0fff0,#e8f8e8);border:1px solid var(--neo);border-radius:14px;padding:16px 18px;margin:0 16px 16px;position:relative;overflow:hidden;cursor:pointer}
+.banner::before{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(57,255,20,.08)}
+.banner h3{font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px}
+.banner p{font-size:12px;color:var(--muted)}
+.bbtn{display:inline-block;background:var(--neo);color:#000;padding:6px 16px;border-radius:16px;font-size:12px;font-weight:600;margin-top:8px}
+.bdisc{position:absolute;right:16px;top:50%;transform:translateY(-50%);text-align:center}
+.bdisc-n{font-size:28px;font-weight:800;color:var(--neo-d);line-height:1;text-shadow:0 0 12px rgba(57,255,20,.3)}
+.bdisc-t{font-size:10px;color:var(--muted)}
+
+.vip-card{background:linear-gradient(135deg,#f0fff0,#e8f8e8);border:1px solid var(--neo);border-radius:14px;padding:14px 16px;margin:0 16px 16px;position:relative;overflow:hidden}
+.vip-card::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(57,255,20,.05)}
+.vc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vc-lv{font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 10px;border-radius:10px;font-weight:700;border:1px solid rgba(57,255,20,.3)}
+.vc-n{font-size:20px;font-weight:800;color:var(--text);margin-bottom:2px}
+.vc-t{font-size:11px;color:var(--muted)}
+.vc-perks{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.vc-perk{display:inline-block;padding:2px 8px;background:var(--neo-light2);border-radius:6px;font-size:10px;color:var(--neo-d)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px 16px}
+.qk{text-align:center;padding:12px 4px;background:var(--card);border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.qk:active{transform:scale(.96);background:var(--neo-light)}
+.qk-ic{font-size:22px;margin-bottom:4px}
+.qk-t{font-size:11px;color:var(--text2)}
+
+/* 区块标题 */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:12px}
+.section-hdr-l{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--text)}
+.section-hdr-r{font-size:11px;color:var(--neo-d);cursor:pointer}
+
+/* 门店分组 */
+.store-group{margin-bottom:16px}
+.store-group-hdr{display:flex;align-items:center;gap:8px;padding:0 16px;margin-bottom:10px}
+.store-group-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.store-group-icon.sh{background:#ef4444}
+.store-group-icon.cd{background:#f59e0b}
+.store-group-icon.km{background:#22c55e}
+.store-group-name{font-size:13px;font-weight:700;color:var(--text)}
+.store-group-count{font-size:11px;color:var(--muted);margin-left:4px}
+
+/* 理发师卡片 */
+.stylist-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin:0 16px 10px;cursor:pointer;transition:all .2s}
+.stylist-card:active{transform:scale(.98)}
+.stylist-card-main{display:flex;align-items:center;gap:12px}
+.st-av{width:52px;height:52px;border-radius:50%;border:2px solid var(--border);padding:2px;object-fit:cover;flex-shrink:0}
+.st-av.ss{border-color:var(--neo)}
+.st-av.s{border-color:#22c55e}
+.st-av.a{border-color:var(--blue)}
+.st-av.colorist{border-color:var(--winter)}
+.st-n{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+.st-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.st-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.s-lv{display:inline-block;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700}
+.s-lv.ss{background:var(--neo);color:#000}
+.s-lv.s{background:var(--neo-light);color:var(--neo-d);border:1px solid var(--neo)}
+.s-lv.a{background:rgba(56,189,248,.1);color:var(--blue)}
+.s-lv.colorist{background:rgba(167,139,250,.1);color:var(--winter);border:1px solid var(--winter)}
+.rec-tag2{display:inline-block;padding:2px 8px;background:var(--card2);border-radius:6px;font-size:10px;color:var(--text2);border:1px solid var(--border)}
+.season-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.season-tag.winter{background:rgba(167,139,250,.15);color:var(--winter);border:1px solid rgba(167,139,250,.3)}
+.season-tag.spring{background:rgba(249,115,22,.1);color:var(--spring);border:1px solid rgba(249,115,22,.2)}
+.season-tag.summer{background:rgba(244,114,182,.15);color:var(--summer);border:1px solid rgba(244,114,182,.3)}
+.season-tag.autumn{background:rgba(234,179,8,.15);color:var(--autumn);border:1px solid rgba(234,179,8,.3)}
+.st-price{text-align:right;flex-shrink:0}
+.st-price-n{font-size:15px;color:var(--neo-d);font-weight:700}
+.st-price-t{font-size:10px;color:var(--muted)}
+.st-price-svc{font-size:10px;color:var(--neo-d);margin-top:2px}
+.st-price-svc strong{color:var(--neo-d)}
+
+/* 作品卡片 */
+.work-card{width:140px;flex-shrink:0;cursor:pointer;margin-right:10px}
+.wk-img{width:140px;height:170px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden}
+.wk-title{font-size:12px;font-weight:500;color:var(--text);margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-meta{font-size:10px;color:var(--muted)}
+.wk-stylist{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px;margin-top:2px}
+.wk-badge{position:absolute;top:6px;right:6px;padding:2px 6px;background:rgba(255,255,255,.9);border-radius:6px;font-size:9px;font-weight:600;color:var(--winter)}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:0 16px 8px;-webkit-overflow-scrolling:touch}
+.hs::-webkit-scrollbar{display:none}
+.ftags{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px}
+.ftags::-webkit-scrollbar{display:none}
+.ftag{padding:5px 14px;border-radius:14px;font-size:12px;white-space:nowrap;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:all .2s;flex-shrink:0;background:var(--card)}
+.ftag.active{border-color:var(--neo);color:var(--neo-d);background:var(--neo-light)}
+
+/* 售后养护指南 - 重点突出 */
+.care-section{padding:0 16px 16px}
+.care-card{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.care-card-header{display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,var(--card2),var(--card));border-bottom:1px solid var(--border)}
+.care-card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.care-card-icon.bleach{background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(139,92,246,.1));border:1px solid var(--winter)}
+.care-card-icon.perm{background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(249,115,22,.1));border:1px solid var(--spring)}
+.care-card-icon.color{background:linear-gradient(135deg,rgba(57,255,20,.15),rgba(0,255,127,.1));border:1px solid var(--neo)}
+.care-card-info{flex:1}
+.care-card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.care-card-meta{font-size:11px;color:var(--muted)}
+.care-card-badge{padding:4px 10px;background:var(--neo-light);color:var(--neo-d);border-radius:10px;font-size:10px;font-weight:700;border:1px dashed var(--neo)}
+.care-card-body{padding:14px}
+.care-service{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--card2);border-radius:8px;margin-bottom:12px}
+.care-service-name{font-size:13px;font-weight:600;color:var(--text)}
+.care-service-stylist{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* 护理步骤 */
+.care-steps{margin-bottom:12px}
+.care-step{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.care-step:last-child{border-bottom:none}
+.care-step-num{width:22px;height:22px;border-radius:50%;background:var(--neo);color:#000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.care-step-num.done{background:var(--neo-light);color:var(--neo-d)}
+.care-step-info{flex:1}
+.care-step-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.care-step-desc{font-size:11px;color:var(--muted)}
+.care-step-time{font-size:10px;color:var(--neo-d);background:var(--neo-light);padding:2px 6px;border-radius:4px;flex-shrink:0}
+
+/* 智能提醒 */
+.care-reminder{display:flex;align-items:center;gap:10px;padding:12px;background:linear-gradient(135deg,rgba(57,255,20,.08),rgba(0,255,127,.05));border:1px dashed var(--neo);border-radius:10px;margin-bottom:12px}
+.care-reminder-icon{font-size:20px}
+.care-reminder-text{flex:1}
+.care-reminder-title{font-size:12px;font-weight:600;color:var(--text)}
+.care-reminder-desc{font-size:11px;color:var(--muted)}
+.care-reminder-action{padding:6px 12px;background:var(--neo);color:#000;border-radius:8px;font-size:11px;font-weight:600}
+
+/* 护理产品推荐 */
+.care-products{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.care-product{flex-shrink:0;width:100px;text-align:center;cursor:pointer}
+.care-product-img{width:100px;height:80px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:6px}
+.care-product-name{font-size:11px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.care-product-price{font-size:12px;color:var(--neo-d);font-weight:700}
+.care-card-actions{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border)}
+.care-action{flex:1;text-align:center;padding:10px;background:var(--card2);border-radius:8px;font-size:12px;color:var(--text2);cursor:pointer;border:1px solid var(--border)}
+.care-action.primary{background:var(--neo-light);color:var(--neo-d);font-weight:600;border-color:var(--neo)}
+
+/* 社群动态 */
+.community-section{padding:0 16px 16px}
+.community-banner{display:flex;align-items:center;gap:10px;padding:12px;background:linear-gradient(135deg,var(--card2),var(--card));border-radius:12px;border:1px solid var(--border);margin-bottom:12px;cursor:pointer}
+.community-banner-icon{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--neo),var(--neo2));display:flex;align-items:center;justify-content:center;font-size:20px;color:#000}
+.community-banner-text{flex:1}
+.community-banner-title{font-size:13px;font-weight:600;color:var(--text)}
+.community-banner-desc{font-size:11px;color:var(--muted)}
+.community-banner-cta{padding:6px 12px;background:var(--neo);color:#000;border-radius:8px;font-size:11px;font-weight:600}
+
+/* 帖子卡片 */
+.post-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.post-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-card-av{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.post-card-av.stylist{border:2px solid var(--neo)}
+.post-card-av.colorist{border:2px solid var(--winter)}
+.post-card-av.member{border:2px solid var(--gold)}
+.post-card-info{flex:1}
+.post-card-name{font-size:13px;font-weight:600;color:var(--text)}
+.post-card-name .badge{padding:1px 5px;background:var(--neo-light);color:var(--neo-d);border-radius:4px;font-size:9px;font-weight:700;margin-left:4px}
+.post-card-name .badge.colorist{padding:1px 5px;background:rgba(167,139,250,.15);color:var(--winter);border-radius:4px;font-size:9px;font-weight:700;margin-left:4px}
+.post-card-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
+.post-card-meta .store-dot{width:6px;height:6px;border-radius:50%}
+.post-card-time{font-size:11px;color:var(--muted)}
+.post-card-content{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:10px}
+.post-card-imgs{display:grid;gap:4px;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.post-card-imgs.grid-1{grid-template-columns:1fr}
+.post-card-imgs.grid-2{grid-template-columns:repeat(2,1fr)}
+.post-card-imgs.grid-3{grid-template-columns:repeat(3,1fr)}
+.post-card-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:28px;border-radius:4px}
+.post-card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.post-card-tag{padding:2px 8px;background:var(--card2);border-radius:6px;font-size:10px;color:var(--text2);border:1px solid var(--border)}
+.post-card-tag.hot{background:var(--neo-light);color:var(--neo-d);border-color:var(--neo)}
+.post-card-footer{display:flex;gap:16px;padding-top:10px;border-top:1px solid var(--border)}
+.post-card-action{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
+.post-card-action:hover{color:var(--neo-d)}
+
+/* 产品推荐 */
+.prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px 16px}
+.prod-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer}
+.prod-card:active{transform:scale(.98)}
+.pimg{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:40px}
+.pinfo{padding:10px}
+.pn{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.ppr{font-size:15px;color:var(--neo-d);font-weight:700}
+
+.color-profile{background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter);border-radius:14px;padding:14px 16px;margin:14px 16px;position:relative;overflow:hidden}
+.color-profile::before{content:'';position:absolute;right:-10px;top:-10px;width:80px;height:80px;border-radius:50%;background:rgba(167,139,250,.1)}
+.cp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cp-l{font-size:12px;color:var(--winter);font-weight:600;display:flex;align-items:center;gap:6px}
+.cp-r{font-size:11px;color:var(--muted);cursor:pointer}
+.cp-body{display:flex;gap:12px;align-items:center}
+.cp-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--winter),#c4b5fd);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.cp-info{flex:1}
+.cp-season{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+.cp-season span{color:var(--winter)}
+.cp-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cp-tag{display:inline-block;padding:2px 8px;background:rgba(167,139,250,.1);border-radius:6px;font-size:10px;color:var(--winter)}
+.cp-match{font-size:11px;color:var(--muted);margin-top:6px}
+.cp-match strong{color:var(--neo-d)}
+
+.mine-hdr{background:linear-gradient(135deg,#f0fff0,#e8f8e8);padding:24px 16px;text-align:center;border-bottom:1px solid var(--border)}
+.mine-av{width:72px;height:72px;border-radius:50%;border:3px solid var(--neo);margin-bottom:10px;object-fit:cover;background:var(--card)}
+.mine-n{font-size:18px;font-weight:700;color:var(--text)}
+.mine-v{font-size:12px;background:var(--neo-light);color:var(--neo-d);padding:3px 12px;border-radius:12px;display:inline-block;margin-top:4px}
+.mine-color{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter);border-radius:14px;margin:14px 16px;cursor:pointer}
+.mc-icon{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--winter),#c4b5fd);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mc-text{flex:1}
+.mc-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.mc-title .season-tag{font-size:10px;padding:2px 6px}
+.mc-desc{font-size:11px;color:var(--muted)}
+.mc-arrow{font-size:18px;color:var(--muted)}
+.mine-vip{background:var(--card);border:1px solid var(--neo);border-radius:14px;padding:14px 16px;margin:0 16px 8px}
+.mv-l{font-size:11px;color:var(--neo-d);margin-bottom:4px;font-weight:700}
+.mv-n{font-size:20px;font-weight:800;color:var(--text);margin-bottom:2px}
+.mv-b{font-size:12px;color:var(--muted)}
+.mv-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mv-tag{display:inline-block;padding:2px 8px;background:var(--neo-light);border-radius:6px;font-size:10px;color:var(--neo-d)}
+.mine-stats{display:flex;padding:16px;gap:0}
+.mst{flex:1;text-align:center;padding:10px 0;border-right:1px solid var(--border)}
+.mst:last-child{border-right:none}
+.mst-n{font-size:20px;font-weight:700;color:var(--neo-d)}
+.mst-l{font-size:11px;color:var(--muted);margin-top:2px}
+.menu-card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 16px 8px;overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:var(--neo-light)}
+.mi-ic{font-size:20px}
+.mi-t{flex:1;font-size:14px;color:var(--text)}
+.mi-r{font-size:12px;color:var(--muted)}
+.tab-content{padding:0 16px 80px}
+.page{display:none;padding:0}
+.page.active{display:block}
+.fixed-b{position:fixed;bottom:60px;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:50;max-width:430px;margin:0 auto;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.b-price{font-size:11px;color:var(--muted)}
+.b-price strong{font-size:20px;color:var(--neo-d);font-weight:700}
+.b-price .old{font-size:12px;text-decoration:line-through;color:var(--muted);margin-left:4px}
+.tabbar{display:flex;background:var(--card);border-top:1px solid var(--border);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;z-index:100;padding:6px 0;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.tbi{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;font-size:10px;color:var(--muted);border:none;background:none}
+.tbi.active{color:var(--neo-d)}
+.tbi .ic{font-size:22px}
+.mps{padding:16px}
+
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--text);color:var(--neo);padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;z-index:3000;white-space:nowrap;border:1px solid var(--neo)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.div{height:8px;background:transparent}
+
+/* 门店筛选标签 */
+.store-filter{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px}
+.store-filter::-webkit-scrollbar{display:none}
+.sf-tag{padding:5px 12px;border-radius:10px;font-size:11px;white-space:nowrap;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:all .2s;background:var(--card);flex-shrink:0}
+.sf-tag.active{border-color:var(--neo);color:var(--neo-d);background:var(--neo-light)}
+.sf-tag .city-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
+.sf-tag .city-dot.sh{background:#ef4444}
+.sf-tag .city-dot.cd{background:#f59e0b}
+.sf-tag .city-dot.km{background:#22c55e}
+
+/* 作品页样式 */
+.work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px 16px}
+.work-grid-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer}
+.work-grid-img{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+.work-grid-info{padding:10px}
+.work-grid-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.work-grid-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.work-grid-store{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:3px;margin-top:2px}
+
+/* 技师详情 */
+.sd-hdr{background:linear-gradient(135deg,#f0fff0,#e8f8e8);padding:24px 16px;text-align:center;border-bottom:1px solid var(--border)}
+.sd-av{width:80px;height:80px;border-radius:50%;border:3px solid var(--neo);margin-bottom:12px;object-fit:cover}
+.sd-n{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px}
+.sd-title{font-size:13px;color:var(--muted);margin-bottom:4px}
+.sd-r{font-size:12px;color:var(--neo-d);margin-bottom:8px}
+.sd-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.sd-tag{padding:4px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text2)}
+
+/* 历史卡片 */
+.hist-card{display:flex;gap:12px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 16px 10px}
+.hist-img{width:60px;height:75px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.hist-t{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.hist-m{font-size:11px;color:var(--muted);margin-bottom:4px}
+.hist-s{font-size:11px;color:var(--text2)}
+
+/* 预约页 */
+.book-store{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.book-st{flex-shrink:0;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:center;min-width:90px}
+.book-st.active{border-color:var(--neo);background:var(--neo-light)}
+.book-st.has-color{border-color:var(--winter);background:rgba(167,139,250,.05)}
+.book-st-n{font-size:13px;font-weight:600;color:var(--text)}
+.book-st-city{font-size:11px;color:var(--muted);margin-top:2px}
+.svc-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.svc-item.sel{border-color:var(--neo);background:var(--neo-light)}
+.svc-item input{display:none}
+.svc-info{flex:1}
+.svc-n{font-size:14px;font-weight:600;color:var(--text)}
+.svc-d{font-size:11px;color:var(--muted);margin-top:2px}
+.svc-p{font-size:15px;font-weight:700;color:var(--neo-d)}
+.stylist-sel{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.st-sel{flex-shrink:0;text-align:center;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;min-width:70px}
+.st-sel.active{border-color:var(--neo);background:var(--neo-light)}
+.st-sel img{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);margin-bottom:4px;object-fit:cover}
+.st-sel.active img{border-color:var(--neo)}
+.st-sel-n{font-size:12px;font-weight:600;color:var(--text)}
+.st-sel-lv{font-size:10px;color:var(--neo-d)}
+.st-sel-av{font-size:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span class="status-time" id="clock">09:00</span><span>📶</span></div>
+
+  <!-- 首页 -->
+  <div class="page active" id="pg-home">
+    <div class="home-hdr">
+      <div class="home-usr">
+        <div class="usr-l"><img src="https://i.pravatar.cc/72?img=25" class="usr-av"><div><div class="usr-n">Hi，李小姐 👋</div>
+          <div class="color-type winter"><span class="dot"></span><span class="season">🌸 冬型人</span></div>
+        </div></div>
+        <div class="usr-msg">🔔<span>3</span></div>
+      </div>
+      <!-- 城市切换 -->
+      <div class="city-switcher">
+        <div class="city-btn active" data-city="all" onclick="switchCity(this,'all')">全部门店</div>
+        <div class="city-btn" data-city="sh" onclick="switchCity(this,'sh')">🏠 上海</div>
+        <div class="city-btn" data-city="cd" onclick="switchCity(this,'cd')">🐼 成都</div>
+        <div class="city-btn" data-city="km" onclick="switchCity(this,'km')">🌸 昆明</div>
+      </div>
+    </div>
+    <div class="search"><span>🔍</span><input placeholder="搜索理发师、造型、门店..."></div>
+
+    <!-- 会员卡 -->
+    <div class="vip-card">
+      <div class="vc-top"><span class="vc-lv">💎 钻卡会员</span><span style="font-size:11px;color:var(--muted)">ZH20240001</span></div>
+      <div class="vc-n">李小姐</div>
+      <div class="vc-t">余额 ¥680 · 积分 4,860 · 冬型人专属推荐已开启</div>
+    </div>
+
+    <div class="quick">
+      <div class="qk" onclick="switchTab('book')"><div class="qk-ic">📅</div><div class="qk-t">立即预约</div></div>
+      <div class="qk" onclick="switchTab('stylists')"><div class="qk-ic">✂️</div><div class="qk-t">选理发师</div></div>
+      <div class="qk" onclick="switchTab('works')"><div class="qk-ic">🎨</div><div class="qk-t">看作品</div></div>
+      <div class="qk" onclick="switchTab('history')"><div class="qk-ic">📜</div><div class="qk-t">造型历史</div></div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- ==================== 造型师推荐 - 按门店分组 ==================== -->
+    <div class="section-hdr" style="margin-top:16px">
+      <div class="section-hdr-l">🤖 <span style="color:var(--neo-d)">智能推荐</span> · 冬型人专属造型师</div>
+      <div class="section-hdr-r" onclick="switchTab('stylists')">查看全部 ›</div>
+    </div>
+    
+    <!-- 门店筛选 -->
+    <div class="store-filter">
+      <div class="sf-tag active" onclick="filterStylistsByStore(this,'all')">全部门店</div>
+      <div class="sf-tag" onclick="filterStylistsByStore(this,'sh')"><span class="city-dot sh"></span>上海静安寺店</div>
+      <div class="sf-tag" onclick="filterStylistsByStore(this,'cd')"><span class="city-dot cd"></span>成都太古里店</div>
+      <div class="sf-tag" onclick="filterStylistsByStore(this,'km')"><span class="city-dot km"></span>昆明恒隆广场店</div>
+    </div>
+
+    <!-- 上海静安寺店 -->
+    <div class="store-group stylist-group" data-city="sh">
+      <div class="store-group-hdr">
+        <div class="store-group-icon sh">沪</div>
+        <div class="store-group-name">上海静安寺店</div>
+        <div class="store-group-count">2位推荐</div>
+      </div>
+      
+      <!-- 阿杰 -->
+      <div class="stylist-card" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=11" class="st-av ss">
+          <div style="flex:1;min-width:0">
+            <div class="st-n">阿杰 <span class="s-lv ss">SS级</span> <span class="season-tag winter">🎨 冬型人专家</span></div>
+            <div class="st-meta"><span>⭐ 4.9</span><span>·</span><span>1,286次评价</span><span>·</span><span style="color:#ef4444">上海</span></div>
+            <div class="st-tags"><span class="rec-tag2">🎨 巴黎画染</span><span class="rec-tag2">🎨 漂染</span><span class="rec-tag2">冷色调</span></div>
+          </div>
+          <div class="st-price">
+            <div class="st-price-n">¥1,680<span style="font-size:10px;color:var(--muted)">起</span></div>
+            <div class="st-price-t">钻卡 ¥1,176</div>
+            <div class="st-price-svc">为您服务 <strong>8次</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 小米 -->
+      <div class="stylist-card" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=16" class="st-av s">
+          <div style="flex:1;min-width:0">
+            <div class="st-n">小米 <span class="s-lv s">S级</span></div>
+            <div class="st-meta"><span>⭐ 4.8</span><span>·</span><span>860次评价</span><span>·</span><span style="color:#ef4444">上海</span></div>
+            <div class="st-tags"><span class="rec-tag2">🔥 烫发</span><span class="rec-tag2">🔥 热烫/冷烫</span><span class="rec-tag2">日系</span></div>
+          </div>
+          <div class="st-price">
+            <div class="st-price-n">¥980<span style="font-size:10px;color:var(--muted)">起</span></div>
+            <div class="st-price-t">钻卡 ¥686</div>
+            <div class="st-price-svc">为您服务 <strong>5次</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 成都太古里店 -->
+    <div class="store-group stylist-group" data-city="cd">
+      <div class="store-group-hdr">
+        <div class="store-group-icon cd">川</div>
+        <div class="store-group-name">成都太古里店</div>
+        <div class="store-group-count">1位推荐 · 支持韩国色彩测试</div>
+      </div>
+      
+      <!-- Min -->
+      <div class="stylist-card" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=5" class="st-av colorist">
+          <div style="flex:1;min-width:0">
+            <div class="st-n">Min <span class="s-lv colorist">🎨 韩国色彩师</span></div>
+            <div class="st-meta"><span>⭐ 4.9</span><span>·</span><span>386次诊断</span><span>·</span><span style="color:#f59e0b">成都</span></div>
+            <div class="st-tags"><span class="rec-tag2">🇰🇷 韩国色彩测试</span><span class="rec-tag2">🎨 四季色彩</span><span class="rec-tag2">发色配方</span></div>
+          </div>
+          <div class="st-price">
+            <div class="st-price-n" style="color:var(--winter)">¥298<span style="font-size:10px;color:var(--muted)">/次</span></div>
+            <div class="st-price-t">色彩诊断</div>
+            <div class="st-price-svc">线下 <strong style="color:var(--winter)">30分钟</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 昆明恒隆广场店 -->
+    <div class="store-group stylist-group" data-city="km">
+      <div class="store-group-hdr">
+        <div class="store-group-icon km">云</div>
+        <div class="store-group-name">昆明恒隆广场店</div>
+        <div class="store-group-count">1位推荐</div>
+      </div>
+      
+      <!-- 阿强 -->
+      <div class="stylist-card" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=32" class="st-av a">
+          <div style="flex:1;min-width:0">
+            <div class="st-n">阿强 <span class="s-lv a">A级</span></div>
+            <div class="st-meta"><span>⭐ 4.7</span><span>·</span><span>560次评价</span><span>·</span><span style="color:#22c55e">昆明</span></div>
+            <div class="st-tags"><span class="rec-tag2">✂️ 精剪</span><span class="rec-tag2">🎨 染发</span><span class="rec-tag2">日系</span></div>
+          </div>
+          <div class="st-price">
+            <div class="st-price-n">¥680<span style="font-size:10px;color:var(--muted)">起</span></div>
+            <div class="st-price-t">钻卡 ¥476</div>
+            <div class="st-price-svc">新客 <strong>首单7折</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- ==================== 热门造型作品 ==================== -->
+    <div class="section-hdr" style="margin-top:16px">
+      <div class="section-hdr-l">🔥 <span style="color:var(--neo-d)">冬型人适配</span> · 热门造型作品</div>
+      <div class="section-hdr-r" onclick="switchTab('works')">更多作品 ›</div>
+    </div>
+    
+    <!-- 造型类型筛选 -->
+    <div class="ftags">
+      <div class="ftag active" onclick="filterWorkType(this)">全部</div>
+      <div class="ftag" onclick="filterWorkType(this)">🎨 漂染</div>
+      <div class="ftag" onclick="filterWorkType(this)">🔥 烫发</div>
+      <div class="ftag" onclick="filterWorkType(this)">✂️ 精剪</div>
+      <div class="ftag" style="border-color:var(--winter);color:var(--winter)" onclick="filterWorkType(this)">💜 冬型人</div>
+    </div>
+
+    <!-- 作品轮播 -->
+    <div class="hs">
+      <div class="work-card" onclick="switchTab('work-detail')">
+        <div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+          👩
+          <div class="wk-badge">冬型人</div>
+        </div>
+        <div class="wk-title">巴黎画染 · 深棕黑茶</div>
+        <div class="wk-meta">❤️328 · 阿杰 SS级</div>
+        <div class="wk-stylist"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+      </div>
+      <div class="work-card" onclick="switchTab('work-detail')">
+        <div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+          👩
+          <div class="wk-badge">冷色调</div>
+        </div>
+        <div class="wk-title">挑染 · 星空紫</div>
+        <div class="wk-meta">❤️256 · 小米 S级</div>
+        <div class="wk-stylist"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+      </div>
+      <div class="work-card" onclick="switchTab('work-detail')">
+        <div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+          👩
+          <div class="wk-badge">冬型人</div>
+        </div>
+        <div class="wk-title">挑染 · 极光蓝</div>
+        <div class="wk-meta">❤️198 · 阿杰 SS级</div>
+        <div class="wk-stylist"><span class="city-dot" style="background:#f59e0b;width:5px;height:5px;border-radius:50%;display:inline-block"></span>成都太古里店</div>
+      </div>
+      <div class="work-card" onclick="switchTab('work-detail')">
+        <div class="wk-img" style="background:linear-gradient(135deg,#f0fff0,#e8f8e8);border:1px solid var(--neo)">👨</div>
+        <div class="wk-title">韩式纹理烫</div>
+        <div class="wk-meta">❤️165 · 小米 S级</div>
+        <div class="wk-stylist"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- ==================== 🌟 售后养护指南 - 重点突出 ==================== -->
+    <div class="section-hdr" style="margin-top:16px">
+      <div class="section-hdr-l">💡 <span style="color:var(--neo-d)">专属养护指南</span> · 智能售后提醒</div>
+      <div class="section-hdr-r" onclick="showToast('已查看全部养护记录 ✓')">养护历史 ›</div>
+    </div>
+
+    <div class="care-section">
+      <!-- 漂染后养护方案 -->
+      <div class="care-card">
+        <div class="care-card-header">
+          <div class="care-card-icon bleach">💜</div>
+          <div class="care-card-info">
+            <div class="care-card-title">💇 漂染后养护方案</div>
+            <div class="care-card-meta">已完成 3/5 步 · 效果维持中</div>
+          </div>
+          <div class="care-card-badge">智能</div>
+        </div>
+        <div class="care-card-body">
+          <!-- 服务信息 -->
+          <div class="care-service">
+            <span class="care-service-name">巴黎画染 · 深棕黑茶</span>
+            <span class="care-service-stylist">阿杰 · 上海静安寺店</span>
+          </div>
+          
+          <!-- 护理步骤 -->
+          <div class="care-steps">
+            <div class="care-step">
+              <div class="care-step-num done">✓</div>
+              <div class="care-step-info">
+                <div class="care-step-title">48小时内不要洗头</div>
+                <div class="care-step-desc">让颜色稳定固色，已完成</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num done">✓</div>
+              <div class="care-step-info">
+                <div class="care-step-title">使用冷色调洗护产品</div>
+                <div class="care-step-desc">紫色护发素中和黄色素</div>
+              </div>
+              <div class="care-step-time">已购买</div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num done">✓</div>
+              <div class="care-step-info">
+                <div class="care-step-title">冷水洗头</div>
+                <div class="care-step-desc">热水会加速颜色流失</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num">4</div>
+              <div class="care-step-info">
+                <div class="care-step-title">避免阳光直射</div>
+                <div class="care-step-desc">紫外线会分解冷色调色素</div>
+              </div>
+              <div class="care-step-time">日常</div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num" style="background:var(--winter);color:#fff">5</div>
+              <div class="care-step-info">
+                <div class="care-step-title">4周后色彩补色</div>
+                <div class="care-step-desc">预约阿杰进行色彩补色护理</div>
+              </div>
+              <div class="care-step-time" style="background:var(--winter);color:#fff">待执行</div>
+            </div>
+          </div>
+
+          <!-- 智能提醒 -->
+          <div class="care-reminder">
+            <div class="care-reminder-icon">🤖</div>
+            <div class="care-reminder-text">
+              <div class="care-reminder-title">下次护理提醒</div>
+              <div class="care-reminder-desc">深层护理：本周六 · 色彩补色：5月21日</div>
+            </div>
+            <div class="care-reminder-action" onclick="showToast('已开启智能提醒 ✓')">开启</div>
+          </div>
+
+          <!-- 推荐产品 -->
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">为您推荐（冬型人适用）</div>
+          <div class="care-products">
+            <div class="care-product" onclick="switchTab('shop')">
+              <div class="care-product-img" style="background:linear-gradient(135deg,rgba(167,139,250,.2),rgba(139,92,246,.1))">🧴</div>
+              <div class="care-product-name">冷色调护色套装</div>
+              <div class="care-product-price">¥198</div>
+            </div>
+            <div class="care-product" onclick="switchTab('shop')">
+              <div class="care-product-img" style="background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(167,139,250,.1))">💆</div>
+              <div class="care-product-name">紫色护发素</div>
+              <div class="care-product-price">¥128</div>
+            </div>
+            <div class="care-product" onclick="switchTab('shop')">
+              <div class="care-product-img" style="background:linear-gradient(135deg,rgba(57,255,20,.15),rgba(0,255,127,.1))">🧴</div>
+              <div class="care-product-name">深层发膜</div>
+              <div class="care-product-price">¥168</div>
+            </div>
+          </div>
+        </div>
+        <div class="care-card-actions">
+          <div class="care-action primary" onclick="showToast('已推送完整方案到微信 ✓')">📋 完整方案</div>
+          <div class="care-action" onclick="switchTab('book')">📅 预约补色</div>
+        </div>
+      </div>
+
+      <!-- 烫发后养护方案 -->
+      <div class="care-card">
+        <div class="care-card-header">
+          <div class="care-card-icon perm">🔥</div>
+          <div class="care-card-info">
+            <div class="care-card-title">💇 热烫后养护方案</div>
+            <div class="care-card-meta">已完成 2/4 步 · 效果维持良好</div>
+          </div>
+          <div class="care-card-badge">智能</div>
+        </div>
+        <div class="care-card-body">
+          <!-- 服务信息 -->
+          <div class="care-service">
+            <span class="care-service-name">韩式纹理烫 + 精剪</span>
+            <span class="care-service-stylist">小米 · 上海静安寺店</span>
+          </div>
+          
+          <!-- 护理步骤 -->
+          <div class="care-steps">
+            <div class="care-step">
+              <div class="care-step-num done">✓</div>
+              <div class="care-step-info">
+                <div class="care-step-title">72小时内不要洗头扎发</div>
+                <div class="care-step-desc">避免刘海被压直</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num done">✓</div>
+              <div class="care-step-info">
+                <div class="care-step-title">使用烫后专用洗护</div>
+                <div class="care-step-desc">弱酸性、无硅油配方</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num">3</div>
+              <div class="care-step-info">
+                <div class="care-step-title">每周1-2次深层护理</div>
+                <div class="care-step-desc">发膜恢复烫后损伤</div>
+              </div>
+              <div class="care-step-time">每周</div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num" style="background:var(--spring);color:#fff">4</div>
+              <div class="care-step-info">
+                <div class="care-step-title">避免高温造型</div>
+                <div class="care-step-desc">吹风/卷发棒温度不超180°</div>
+              </div>
+              <div class="care-step-time" style="background:var(--spring);color:#fff">日常</div>
+            </div>
+          </div>
+
+          <!-- 智能提醒 -->
+          <div class="care-reminder">
+            <div class="care-reminder-icon">🤖</div>
+            <div class="care-reminder-text">
+              <div class="care-reminder-title">下次护理提醒</div>
+              <div class="care-reminder-desc">本周六深层护理 · 效果维持中</div>
+            </div>
+            <div class="care-reminder-action" onclick="showToast('已开启智能提醒 ✓')">开启</div>
+          </div>
+        </div>
+        <div class="care-card-actions">
+          <div class="care-action primary" onclick="showToast('已推送完整方案到微信 ✓')">📋 完整方案</div>
+          <div class="care-action" onclick="switchTab('shop')">🛒 购买护理产品</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- ==================== 🌟 Zest 社群动态 - 细化 ==================== -->
+    <div class="section-hdr" style="margin-top:16px">
+      <div class="section-hdr-l">🌟 <span style="color:var(--neo-d)">Zest 社群</span></div>
+      <div class="section-hdr-r" onclick="showToast('已加入社群 ✓')">加入社群 ›</div>
+    </div>
+
+    <div class="community-section">
+      <!-- 社群邀请横幅 -->
+      <div class="community-banner" onclick="showToast('已加入 Zest 造型社群 ✓')">
+        <div class="community-banner-icon">👑</div>
+        <div class="community-banner-text">
+          <div class="community-banner-title">Zest 造型社群</div>
+          <div class="community-banner-desc">2,680 位成员 · 每日分享冬型人造型灵感</div>
+        </div>
+        <div class="community-banner-cta">加入</div>
+      </div>
+
+      <!-- 帖子1：造型师作品分享 -->
+      <div class="post-card">
+        <div class="post-card-hdr">
+          <img src="https://i.pravatar.cc/48?img=11" class="post-card-av stylist">
+          <div class="post-card-info">
+            <div class="post-card-name">阿杰 · 色彩总监 <span class="badge">SS级</span></div>
+            <div class="post-card-meta">
+              <span class="store-dot" style="background:#ef4444"></span>
+              <span>上海静安寺店</span>
+              <span>·</span>
+              <span>2小时前</span>
+            </div>
+          </div>
+        </div>
+        <div class="post-card-content">今日作品 💜 冬型人顾客的深棕黑茶，完美衬托冷白肤色～#巴黎画染 #冷色调 #冬型人</div>
+        <div class="post-card-imgs grid-3">
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">👩</div>
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">👩</div>
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">👩</div>
+        </div>
+        <div class="post-card-tags">
+          <span class="post-card-tag hot">#巴黎画染</span>
+          <span class="post-card-tag hot">#冷色调</span>
+          <span class="post-card-tag">#冬型人</span>
+        </div>
+        <div class="post-card-footer">
+          <div class="post-card-action" onclick="showToast('已点赞 ✓')">👍 42</div>
+          <div class="post-card-action" onclick="showToast('打开评论区')">💬 12条评论</div>
+          <div class="post-card-action" onclick="showToast('已分享到朋友圈 ✓')">↗️ 分享</div>
+        </div>
+      </div>
+
+      <!-- 帖子2：色彩师知识分享 -->
+      <div class="post-card">
+        <div class="post-card-hdr">
+          <img src="https://i.pravatar.cc/48?img=5" class="post-card-av colorist">
+          <div class="post-card-info">
+            <div class="post-card-name">Min · 韩国色彩师 <span class="badge colorist">色彩</span></div>
+            <div class="post-card-meta">
+              <span class="store-dot" style="background:#f59e0b"></span>
+              <span>成都太古里店</span>
+              <span>·</span>
+              <span>5小时前</span>
+            </div>
+          </div>
+        </div>
+        <div class="post-card-content">🇰🇷 色彩诊断小课堂：冬型人适合高饱和度、深邃的颜色，如深棕黑茶、莓果色、墨蓝。避免过于柔和的粉彩色系～ #韩国色彩测试 #四季色彩</div>
+        <div class="post-card-imgs grid-3">
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">🎨</div>
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">🎨</div>
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter)">🎨</div>
+        </div>
+        <div class="post-card-tags">
+          <span class="post-card-tag hot">#四季色彩</span>
+          <span class="post-card-tag hot">#冬型人</span>
+          <span class="post-card-tag">#色彩诊断</span>
+        </div>
+        <div class="post-card-footer">
+          <div class="post-card-action" onclick="showToast('已点赞 ✓')">👍 68</div>
+          <div class="post-card-action" onclick="showToast('打开评论区')">💬 23条评论</div>
+          <div class="post-card-action" onclick="showToast('已收藏到微信 ✓')">↗️ 收藏</div>
+        </div>
+      </div>
+
+      <!-- 帖子3：会员分享 -->
+      <div class="post-card">
+        <div class="post-card-hdr">
+          <img src="https://i.pravatar.cc/48?img=25" class="post-card-av member">
+          <div class="post-card-info">
+            <div class="post-card-name">李小姐 <span style="padding:1px 5px;background:var(--neo-light);color:var(--neo-d);border-radius:4px;font-size:9px;font-weight:700;margin-left:4px">💎钻卡</span></div>
+            <div class="post-card-meta">
+              <span>3天前</span>
+              <span>·</span>
+              <span>来自：我的造型历史</span>
+            </div>
+          </div>
+        </div>
+        <div class="post-card-content">终于完成了色彩诊断！Min老师太专业了，确定了我是冬型人～现在知道什么发色最适合自己了！感谢 Zest Hair 💜 #冬型人 #色彩诊断</div>
+        <div class="post-card-imgs grid-1">
+          <div class="post-card-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);color:var(--winter);height:180px">👩</div>
+        </div>
+        <div class="post-card-tags">
+          <span class="post-card-tag hot">#冬型人</span>
+          <span class="post-card-tag">#色彩诊断</span>
+          <span class="post-card-tag">#我的变化</span>
+        </div>
+        <div class="post-card-footer">
+          <div class="post-card-action" onclick="showToast('已点赞 ✓')">👍 23</div>
+          <div class="post-card-action" onclick="showToast('打开评论区')">💬 8条评论</div>
+          <div class="post-card-action" onclick="showToast('已分享 ✓')">↗️ 分享</div>
+        </div>
+      </div>
+
+      <!-- 帖子4：活动预告 -->
+      <div class="post-card" style="border-color:var(--neo);background:linear-gradient(135deg,rgba(57,255,20,.03),transparent)">
+        <div class="post-card-hdr">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--neo),var(--neo2));display:flex;align-items:center;justify-content:center;font-size:18px">🎁</div>
+          <div class="post-card-info">
+            <div class="post-card-name">Zest Hair 官方</div>
+            <div class="post-card-meta">
+              <span>官方</span>
+              <span>·</span>
+              <span>刚刚</span>
+            </div>
+          </div>
+        </div>
+        <div class="post-card-content">🎉 新品上线！冬型人专属「冷色调护理套装」限时优惠，原价¥326，现价¥198！购买即送色彩诊断券一张～ #新品 #限时优惠</div>
+        <div style="display:flex;gap:8px;padding:10px;background:var(--card2);border-radius:8px;margin-bottom:10px">
+          <div style="flex:1;text-align:center;padding:8px;background:var(--card);border-radius:6px">
+            <div style="font-size:18px">🧴</div>
+            <div style="font-size:11px;color:var(--text)">冷色调套装</div>
+            <div style="font-size:13px;color:var(--neo-d);font-weight:700">¥198</div>
+          </div>
+          <div style="flex:1;text-align:center;padding:8px;background:var(--card);border-radius:6px">
+            <div style="font-size:18px">🎨</div>
+            <div style="font-size:11px;color:var(--text)">色彩诊断券</div>
+            <div style="font-size:13px;color:var(--winter);font-weight:700">免费送</div>
+          </div>
+        </div>
+        <div class="post-card-footer">
+          <div class="post-card-action" style="color:var(--neo-d);font-weight:600" onclick="switchTab('shop')">立即购买 ›</div>
+          <div class="post-card-action">👍 156</div>
+          <div class="post-card-action">💬 42条评论</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="div"></div>
+
+    <!-- 冬型人专属产品推荐 -->
+    <div class="section-hdr" style="margin-top:16px">
+      <div class="section-hdr-l">🤖 <span class="season-tag winter" style="font-size:11px">冬型人专属</span> · 推荐产品</div>
+      <div class="section-hdr-r" onclick="switchTab('shop')">商城 ›</div>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card" style="margin:0" onclick="switchTab('shop')">
+        <div class="pimg" style="height:80px;background:linear-gradient(135deg,rgba(167,139,250,.2),rgba(139,92,246,.1))">🧴</div>
+        <div class="pinfo"><div class="pn">冷色调护色洗护套装</div><div style="display:flex;align-items:center;gap:4px"><span class="season-tag winter" style="font-size:9px">冬型人</span></div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span style="font-size:14px;color:var(--neo-d);font-weight:700">¥198</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="event.stopPropagation();showToast('已加购 ✓')">+</span></div></div>
+      </div>
+      <div class="prod-card" style="margin:0" onclick="switchTab('shop')">
+        <div class="pimg" style="height:80px;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(167,139,250,.1))">💆</div>
+        <div class="pinfo"><div class="pn">紫色护发素（去黄）</div><div style="display:flex;align-items:center;gap:4px"><span class="season-tag winter" style="font-size:9px">冷色调</span></div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span style="font-size:14px;color:var(--neo-d);font-weight:700">¥128</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="event.stopPropagation();showToast('已加购 ✓')">+</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预约页 -->
+  <div class="page" id="pg-book">
+    <div class="mps">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><span style="font-size:20px;cursor:pointer" onclick="switchTab('home')">←</span><span style="font-size:16px;font-weight:700;color:var(--text)">选择服务 & 预约</span></div>
+      <div class="section-hdr"><div class="section-hdr-l">🏪 选择门店</div></div>
+      <div class="book-store">
+        <div class="book-st active"><div class="book-st-n">静安寺店</div><div class="book-st-city" style="color:#ef4444">上海</div></div>
+        <div class="book-st has-color"><div class="book-st-n">太古里店</div><div class="book-st-city" style="color:#f59e0b">成都 · 🎨色彩</div></div>
+        <div class="book-st"><div class="book-st-n">恒隆广场店</div><div class="book-st-city" style="color:#22c55e">昆明</div></div>
+      </div>
+      <div class="section-hdr"><div class="section-hdr-l">✂️ 选择服务（会员钻卡享7折）</div></div>
+      <div class="svc-item" onclick="toggleSvc(this)"><input type="checkbox"><div class="svc-info"><div class="svc-n">✂️ 精剪</div><div class="svc-d">基础剪发 · 约45分钟</div></div><div><div class="svc-p">¥90</div><div style="font-size:9px;text-align:right;color:var(--muted)">原价¥128</div></div></div>
+      <div class="svc-item" onclick="toggleSvc(this)"><input type="checkbox"><div class="svc-info"><div class="svc-n">🎨 染发（欧莱雅）</div><div class="svc-d">含洗发+剪发 · 约2小时</div></div><div><div class="svc-p">¥266</div><div style="font-size:9px;text-align:right;color:var(--muted)">原价¥380</div></div></div>
+      <div class="svc-item" onclick="toggleSvc(this)"><input type="checkbox"><div class="svc-info"><div class="svc-n">🎨 巴黎画染（高级）</div><div class="svc-d">含全套 · 约4小时</div></div><div><div class="svc-p">¥1,176</div><div style="font-size:9px;text-align:right;color:var(--muted)">原价¥1,680</div></div></div>
+      <div class="svc-item" onclick="toggleSvc(this)"><input type="checkbox"><div class="svc-info"><div class="svc-n">🎨 韩国色彩测试（线下）</div><div class="svc-d">专业韩国色彩诊断 · 约30分钟</div></div><div><div class="svc-p" style="color:var(--winter)">¥298</div><div style="font-size:9px;text-align:right;color:var(--muted)">含报告</div></div></div>
+      <div class="svc-item" onclick="toggleSvc(this)"><input type="checkbox"><div class="svc-info"><div class="svc-n">💆 深层护理</div><div class="svc-d">头皮按摩+发膜 · 约1小时</div></div><div><div class="svc-p">¥139</div><div style="font-size:9px;text-align:right;color:var(--muted)">原价¥198</div></div></div>
+      <div class="section-hdr"><div class="section-hdr-l">🤖 指定理发师（可选）</div></div>
+      <div class="stylist-sel">
+        <div class="st-sel"><img src="https://i.pravatar.cc/72?img=11"><div class="st-sel-n">随机</div></div>
+        <div class="st-sel active" onclick="selStylist(this)"><img src="https://i.pravatar.cc/72?img=11" style="border-color:var(--neo)"><div class="st-sel-n">阿杰</div><div class="st-sel-lv">SS级</div><div class="st-sel-av">¥1,176起</div></div>
+        <div class="st-sel" onclick="selStylist(this)"><img src="https://i.pravatar.cc/72?img=16"><div class="st-sel-n">小米</div><div class="st-sel-lv">S级</div><div class="st-sel-av">¥686起</div></div>
+        <div class="st-sel" onclick="selStylist(this)"><img src="https://i.pravatar.cc/72?img=5"><div class="st-sel-n">Min</div><div class="st-sel-lv">色彩师</div><div class="st-sel-av">¥298</div></div>
+      </div>
+      <div class="section-hdr"><div class="section-hdr-l">📅 选择时间</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <div class="ftag active" style="text-align:center;padding:8px 4px;font-size:12px">10:00</div>
+        <div class="ftag" style="text-align:center;padding:8px 4px;font-size:12px">11:00</div>
+        <div class="ftag" style="text-align:center;padding:8px 4px;font-size:12px">13:00</div>
+        <div class="ftag" style="text-align:center;padding:8px 4px;font-size:12px;opacity:.3">14:00(满)</div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+    <div class="fixed-b">
+      <div class="b-price">预计费用<strong>¥1,176</strong><span class="old">¥1,680</span></div>
+      <button class="tbi active" style="width:auto;padding:10px 24px;color:#000;font-size:14px;background:var(--neo);border-radius:10px;border:none;font-weight:600;cursor:pointer" onclick="showToast('预约成功 ✓');setTimeout(()=>switchTab('home'),1500)">确认预约</button>
+    </div>
+  </div>
+
+  <!-- 作品页 -->
+  <div class="page" id="pg-works">
+    <div class="mps">
+      <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:16px">🎨 作品展示</div>
+      <!-- 门店筛选 -->
+      <div class="store-filter" style="padding:0 0 12px">
+        <div class="sf-tag active" onclick="filterWorksStore(this,'all')">全部门店</div>
+        <div class="sf-tag" onclick="filterWorksStore(this,'sh')"><span class="city-dot sh"></span>上海</div>
+        <div class="sf-tag" onclick="filterWorksStore(this,'cd')"><span class="city-dot cd"></span>成都</div>
+        <div class="sf-tag" onclick="filterWorksStore(this,'km')"><span class="city-dot km"></span>昆明</div>
+      </div>
+      <div class="ftags" style="margin-bottom:14px">
+        <div class="ftag active">全部</div>
+        <div class="ftag">女士</div>
+        <div class="ftag">男士</div>
+        <div class="ftag">🎨 染发</div>
+        <div class="ftag">🔥 烫发</div>
+        <div class="ftag" style="border-color:var(--winter);color:var(--winter)">💜 冬型人</div>
+      </div>
+      <div class="work-grid">
+        <div class="work-grid-card" onclick="switchTab('work-detail')">
+          <div class="work-grid-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+            👩
+            <div class="wk-badge">冬型人</div>
+          </div>
+          <div class="work-grid-info">
+            <div class="work-grid-title">巴黎画染 · 深棕黑茶</div>
+            <div class="work-grid-meta">阿杰 SS级 · ❤️328</div>
+            <div class="work-grid-store"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+          </div>
+        </div>
+        <div class="work-grid-card" onclick="switchTab('work-detail')">
+          <div class="work-grid-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+            👩
+            <div class="wk-badge">冷色调</div>
+          </div>
+          <div class="work-grid-info">
+            <div class="work-grid-title">挑染 · 星空紫</div>
+            <div class="work-grid-meta">小米 S级 · ❤️256</div>
+            <div class="work-grid-store"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+          </div>
+        </div>
+        <div class="work-grid-card" onclick="switchTab('work-detail')">
+          <div class="work-grid-img" style="background:linear-gradient(135deg,#f0fff0,#e8f8e8);border:1px solid var(--neo)">👨</div>
+          <div class="work-grid-info">
+            <div class="work-grid-title">韩式纹理烫</div>
+            <div class="work-grid-meta">小米 S级 · ❤️198</div>
+            <div class="work-grid-store"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div>
+          </div>
+        </div>
+        <div class="work-grid-card" onclick="switchTab('work-detail')">
+          <div class="work-grid-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">
+            👩
+            <div class="wk-badge">冬型人</div>
+          </div>
+          <div class="work-grid-info">
+            <div class="work-grid-title">挑染 · 极光蓝</div>
+            <div class="work-grid-meta">阿杰 SS级 · ❤️180</div>
+            <div class="work-grid-store"><span class="city-dot" style="background:#f59e0b;width:5px;height:5px;border-radius:50%;display:inline-block"></span>成都太古里店</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:60px"></div>
+    </div>
+  </div>
+
+  <!-- 理发师列表 -->
+  <div class="page" id="pg-stylists">
+    <div class="mps">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><span style="font-size:20px;cursor:pointer" onclick="switchTab('home')">←</span><span style="font-size:16px;font-weight:700;color:var(--text)">✂️ 选择理发师</span></div>
+      <!-- 门店筛选 -->
+      <div class="store-filter" style="padding:0 0 12px">
+        <div class="sf-tag active" onclick="filterStylistsList(this,'all')">全部门店</div>
+        <div class="sf-tag" onclick="filterStylistsList(this,'sh')"><span class="city-dot sh"></span>上海静安寺店</div>
+        <div class="sf-tag" onclick="filterStylistsList(this,'cd')"><span class="city-dot cd"></span>成都太古里店</div>
+        <div class="sf-tag" onclick="filterStylistsList(this,'km')"><span class="city-dot km"></span>昆明恒隆广场店</div>
+      </div>
+
+      <div class="section-hdr" style="padding:0;margin-top:8px"><div class="section-hdr-l"><span class="city-dot" style="background:#ef4444;width:8px;height:8px;border-radius:50%;display:inline-block"></span> 上海静安寺店</div></div>
+      <div class="stylist-card" style="margin-bottom:10px" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=11" class="st-av ss">
+          <div style="flex:1">
+            <div class="st-n">阿杰 <span class="s-lv ss">SS级</span> <span class="season-tag winter" style="font-size:9px">🎨 冬型人专家</span></div>
+            <div class="st-meta"><span>⭐ 4.9</span><span>·</span><span>1,286次评价</span></div>
+            <div class="st-tags"><span class="rec-tag2">🎨 巴黎画染</span><span class="rec-tag2">🎨 漂染</span></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border)">为您服务 <strong style="color:var(--neo-d)">8次</strong> · 会员价 <strong style="color:var(--neo-d)">¥1,176起</strong></div>
+      </div>
+
+      <div class="stylist-card" style="margin-bottom:10px" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=16" class="st-av s">
+          <div style="flex:1">
+            <div class="st-n">小米 <span class="s-lv s">S级</span></div>
+            <div class="st-meta"><span>⭐ 4.8</span><span>·</span><span>860次评价</span></div>
+            <div class="st-tags"><span class="rec-tag2">🔥 烫发</span><span class="rec-tag2">🔥 热烫/冷烫</span></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border)">为您服务 <strong style="color:var(--neo-d)">5次</strong> · 会员价 <strong style="color:var(--neo-d)">¥686起</strong></div>
+      </div>
+
+      <div class="section-hdr" style="padding:0;margin-top:14px"><div class="section-hdr-l"><span class="city-dot" style="background:#f59e0b;width:8px;height:8px;border-radius:50%;display:inline-block"></span> 成都太古里店 · 支持韩国色彩测试</div></div>
+      <div class="stylist-card" style="margin-bottom:10px" onclick="switchTab('stylist-detail')">
+        <div class="stylist-card-main">
+          <img src="https://i.pravatar.cc/72?img=5" class="st-av colorist">
+          <div style="flex:1">
+            <div class="st-n">Min <span class="s-lv colorist">🎨 韩国色彩师</span></div>
+            <div class="st-meta"><span>⭐ 4.9</span><span>·</span><span>386次诊断</span></div>
+            <div class="st-tags"><span class="rec-tag2">🇰🇷 韩国色彩测试</span><span class="rec-tag2">🎨 四季色彩</span></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border)">色彩诊断 <strong style="color:var(--winter)">¥298/次</strong> · 约30分钟出结果</div>
+      </div>
+
+      <div style="height:60px"></div>
+    </div>
+  </div>
+
+  <!-- 技师详情 -->
+  <div class="page" id="pg-stylist-detail">
+    <div class="sd-hdr">
+      <img src="https://i.pravatar.cc/72?img=11" class="sd-av">
+      <div class="sd-n">阿杰</div>
+      <div class="sd-title">色彩总监 · 上海静安寺店</div>
+      <div class="sd-r">⭐ 4.9 (1,286次评价)</div>
+      <div class="sd-tags"><span class="sd-tag">🎨 巴黎画染</span><span class="sd-tag">🎨 漂染</span><span class="sd-tag">✂️ 精剪</span><span class="season-tag winter">🎨 冬型人专家</span></div>
+    </div>
+    <div class="mps">
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px">💰 定价（会员钻卡享7折）</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--border)"><span style="font-size:13px;color:var(--text)">✂️ 精剪</span><span style="font-size:13px"><span style="color:var(--neo-d);font-weight:700">¥90</span><span style="color:var(--muted);text-decoration:line-through;font-size:11px"> ¥128</span></span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--border)"><span style="font-size:13px;color:var(--text)">🎨 染发（欧莱雅）</span><span style="font-size:13px"><span style="color:var(--neo-d);font-weight:700">¥266</span><span style="color:var(--muted);text-decoration:line-through;font-size:11px"> ¥380</span></span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--border)"><span style="font-size:13px;color:var(--text)">🎨 巴黎画染</span><span style="font-size:13px"><span style="color:var(--neo-d);font-weight:700">¥1,176</span><span style="color:var(--muted);text-decoration:line-through;font-size:11px"> ¥1,680</span></span></div>
+      </div>
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px">📅 可预约时间</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">
+        <div style="padding:10px;background:var(--card2);border-radius:8px;text-align:center;border:1px solid var(--border)"><div style="font-size:11px;color:var(--muted)">明天 04-24</div><div style="font-size:14px;font-weight:600;color:var(--neo-d)">11:00</div></div>
+        <div style="padding:10px;background:var(--card2);border-radius:8px;text-align:center;border:1px solid var(--border)"><div style="font-size:11px;color:var(--muted)">后天 04-25</div><div style="font-size:14px;font-weight:600;color:var(--neo-d)">14:00</div></div>
+      </div>
+      <button style="width:100%;padding:12px;background:var(--neo);color:#000;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:14px" onclick="switchTab('book')">立即预约阿杰</button>
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px">📚 代表作品</div>
+      <div class="hs">
+        <div class="work-card" onclick="switchTab('work-detail')"><div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="wk-title">巴黎画染</div><div class="wk-meta">❤️328 · 冬型人</div><div class="wk-stylist"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div></div>
+        <div class="work-card" onclick="switchTab('work-detail')"><div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="wk-title">挑染星空</div><div class="wk-meta">❤️256 · 冷色</div><div class="wk-stylist"><span class="city-dot" style="background:#ef4444;width:5px;height:5px;border-radius:50%;display:inline-block"></span>上海静安寺店</div></div>
+        <div class="work-card" onclick="switchTab('work-detail')"><div class="wk-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="wk-title">极光蓝</div><div class="wk-meta">❤️180</div><div class="wk-stylist"><span class="city-dot" style="background:#f59e0b;width:5px;height:5px;border-radius:50%;display:inline-block"></span>成都太古里店</div></div>
+      </div>
+      <div style="height:60px"></div>
+    </div>
+  </div>
+
+  <!-- 作品详情 -->
+  <div class="page" id="pg-work-detail">
+    <div class="wd-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-bottom:1px solid var(--winter);height:300px;display:flex;align-items:center;justify-content:center;font-size:120px">👩</div>
+    <div class="mps">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="font-size:18px;cursor:pointer" onclick="switchTab('works')">←</span><span style="font-size:18px;font-weight:700;color:var(--text);flex:1">作品详情</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <img src="https://i.pravatar.cc/48?img=11" style="width:40px;height:40px;border-radius:50%;border:2px solid var(--neo);padding:1px;object-fit:cover">
+        <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">阿杰 · <span class="s-lv ss" style="font-size:10px">SS级</span></div><div style="font-size:11px;color:var(--muted)">⭐4.9 · 上海静安寺店 · <span class="season-tag winter" style="font-size:9px;padding:1px 5px">冬型人</span></div></div>
+        <button style="padding:6px 14px;background:var(--neo);color:#000;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer" onclick="switchTab('book')">预约</button>
+      </div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px">巴黎画染 · 深棕黑茶 <span class="season-tag winter" style="font-size:11px;padding:3px 8px">💜 冬型人适配</span></div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px">运用巴黎画染技术，为冬型人顾客调配专属的深棕黑茶色系，完美衬托冷白肤色。</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"><span class="rec-tag2">#巴黎画染</span><span class="rec-tag2">#深棕黑茶</span><span class="rec-tag2">#冬型人</span><span class="rec-tag2">#冷色调</span></div>
+      
+      <!-- 售后养护指南 -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px;background:linear-gradient(135deg,var(--card2),var(--card));border-bottom:1px solid var(--border)">
+          <span style="font-size:20px">💜</span>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--text)">此造型专属养护指南</div>
+            <div style="font-size:11px;color:var(--muted)">漂染后护理步骤 · 智能提醒已开启</div>
+          </div>
+          <span style="padding:3px 8px;background:var(--neo-light);color:var(--neo-d);border-radius:8px;font-size:10px;font-weight:600">⏰ 必读</span>
+        </div>
+        <div style="padding:12px">
+          <div class="care-steps">
+            <div class="care-step">
+              <div class="care-step-num">1</div>
+              <div class="care-step-info">
+                <div class="care-step-title">48小时内不要洗头</div>
+                <div class="care-step-desc">让颜色稳定固色</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num">2</div>
+              <div class="care-step-info">
+                <div class="care-step-title">使用冷色调洗护</div>
+                <div class="care-step-desc">推荐紫色护发素，中和黄色素</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num">3</div>
+              <div class="care-step-info">
+                <div class="care-step-title">冷水洗头</div>
+                <div class="care-step-desc">热水会加速颜色流失</div>
+              </div>
+            </div>
+            <div class="care-step">
+              <div class="care-step-num">4</div>
+              <div class="care-step-info">
+                <div class="care-step-title">避免阳光直射</div>
+                <div class="care-step-desc">紫外线会分解冷色调色素</div>
+              </div>
+            </div>
+          </div>
+          <div class="care-card-actions" style="padding:10px 0 0;border:none">
+            <div class="care-action primary" onclick="showToast('已为您推送护理指南 ✓')">📋 完整方案</div>
+            <div class="care-action" onclick="switchTab('shop')">🛒 购买护色产品</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px">💡 冬型人专属护理推荐</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+        <div style="background:var(--card);border:1px solid var(--winter);border-radius:10px;overflow:hidden;cursor:pointer" onclick="switchTab('shop')"><div style="height:80px;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(139,92,246,.1))">🧴</div><div style="padding:8px"><div style="font-size:12px;color:var(--text)">冷色调护色洗护套装</div><div style="font-size:13px;color:var(--winter);font-weight:700">¥198</div></div></div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer" onclick="switchTab('shop')"><div style="height:80px;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(135deg,rgba(57,255,20,.1),rgba(0,255,127,.1))">💆</div><div style="padding:8px"><div style="font-size:12px;color:var(--text)">紫色护发素（去黄）</div><div style="font-size:13px;color:var(--neo-d);font-weight:700">¥128</div></div></div>
+      </div>
+      <div style="height:60px"></div>
+    </div>
+  </div>
+
+  <!-- 商城 -->
+  <div class="page" id="pg-shop">
+    <div class="mps">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><span style="font-size:18px;font-weight:700;color:var(--text)">🛒 周边商城</span><span style="font-size:12px;color:var(--muted)">🛒 购物车</span></div>
+      <div class="ftags" style="margin-bottom:14px">
+        <div class="ftag active">全部</div>
+        <div class="ftag">🧴 护发</div>
+        <div class="ftag">✂️ 造型</div>
+        <div class="ftag" style="border-color:var(--winter);color:var(--winter)">🎨 冬型人</div>
+        <div class="ftag">🎁 礼盒</div>
+      </div>
+      <div class="prod-grid">
+        <div class="prod-card"><div class="pimg" style="height:100px;background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(139,92,246,.1))">🧴</div><div class="pinfo"><div class="pn">冷色调护色洗护套装</div><div style="display:flex;align-items:center;gap:4px"><span class="season-tag winter" style="font-size:9px">冬型人</span></div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span class="ppr">¥198</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="showToast('已加购 ✓')">+</span></div></div></div>
+        <div class="prod-card"><div class="pimg" style="height:100px;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(167,139,250,.1))">💆</div><div class="pinfo"><div class="pn">紫色护发素（去黄）</div><div style="display:flex;align-items:center;gap:4px"><span class="season-tag winter" style="font-size:9px">冷色调</span></div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span class="ppr">¥128</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="showToast('已加购 ✓')">+</span></div></div></div>
+        <div class="prod-card"><div class="pimg" style="height:100px;background:linear-gradient(135deg,rgba(57,255,20,.1),rgba(0,255,127,.1))">🫧</div><div class="pinfo"><div class="pn">资生堂洗护套装</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span class="ppr">¥198</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="showToast('已加购 ✓')">+</span></div></div></div>
+        <div class="prod-card"><div class="pimg" style="height:100px;background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(57,255,20,.08))">🎁</div><div class="pinfo"><div class="pn">护理礼品卡（自选金额）</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><span class="ppr">¥200起</span><span style="font-size:11px;background:var(--neo-light);color:var(--neo-d);padding:2px 8px;border-radius:8px;cursor:pointer" onclick="showToast('已加购 ✓')">+</span></div></div></div>
+      </div>
+      <div style="height:60px"></div>
+    </div>
+  </div>
+
+  <!-- 造型历史 -->
+  <div class="page" id="pg-history">
+    <div class="mps">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><span style="font-size:20px;cursor:pointer" onclick="switchTab('home')">←</span><span style="font-size:16px;font-weight:700;color:var(--text)">📜 我的造型历史</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">共 8 次造型记录 · 累计消费 ¥28,680 · <span class="season-tag winter" style="font-size:10px">冬型人适配</span></div>
+      <div class="section-hdr" style="padding:0"><div class="section-hdr-l">💇‍♀️ 全部造型</div></div>
+      <div class="hist-card"><div class="hist-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="hist-t">巴黎画染 + 精剪 + 护理</div><div class="hist-m">2026-04-23 · 上海静安寺店 · 阿杰 SS级</div><div class="hist-s">💎 钻卡 · ¥1,680 · <span class="season-tag winter" style="font-size:9px">冬型人适配</span></div><div style="margin-top:8px"><button style="padding:4px 10px;background:var(--neo-light);color:var(--neo-d);border:none;border-radius:6px;font-size:11px;cursor:pointer" onclick="showToast('已推送养护指南 ✓')">📋 养护指南</button></div></div>
+      <div class="hist-card"><div class="hist-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="hist-t">韩国色彩测试 + 染发方案</div><div class="hist-m">2026-03-20 · 成都太古里店 · Min韩国色彩师</div><div class="hist-s">💎 钻卡 · ¥598 · 确定冬型人</div></div>
+      <div class="hist-card"><div class="hist-img" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid var(--winter)">👩</div><div class="hist-t">酸性护理 + 修剪</div><div class="hist-m">2026-03-15 · 上海静安寺店 · 阿杰 SS级</div><div class="hist-s">💎 钻卡 · ¥580 · 效果已拍摄</div><div style="margin-top:8px"><button style="padding:4px 10px;background:var(--neo-light);color:var(--neo-d);border:none;border-radius:6px;font-size:11px;cursor:pointer" onclick="showToast('已推送养护指南 ✓')">📋 养护指南</button></div></div>
+    </div>
+  </div>
+
+  <!-- 色彩诊断页 -->
+  <div class="page" id="pg-color-test">
+    <div class="mps">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><span style="font-size:20px;cursor:pointer" onclick="switchTab('home')">←</span><span style="font-size:16px;font-weight:700;color:var(--text)">🎨 色彩诊断</span></div>
+      <div class="color-profile">
+        <div class="cp-h"><span class="cp-l">💜 您的色彩档案</span><span class="cp-r">更新档案 ›</span></div>
+        <div class="cp-body">
+          <div class="cp-icon">❄️</div>
+          <div class="cp-info">
+            <div class="cp-season"><span>冬型人</span> · Deep Winter</div>
+            <div class="cp-tags"><span class="cp-tag">冷白皮</span><span class="cp-tag">高饱和度</span><span class="cp-tag">深邃色系</span></div>
+            <div class="cp-match">💇 推荐发色：深棕黑茶、莓果色、墨蓝色 · <strong>查看详情</strong></div>
+          </div>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(167,139,250,.1),rgba(57,255,20,.05));border:1px dashed var(--winter);border-radius:12px;padding:16px;margin-top:14px;text-align:center">
+        <div style="font-size:14px;color:var(--text);margin-bottom:6px">💡 <strong>完整诊断建议</strong></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6">完成线上测试后，可预约成都太古里店进行<strong style="color:var(--winter)">韩国专业色彩诊断</strong>，获得完整四季色彩报告、专属发色配方、产品推荐方案</div>
+        <div style="margin-top:10px"><span class="community-banner-cta" style="padding:8px 16px;font-size:12px;cursor:pointer">预约线下完整诊断 ›</span></div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- 我的 -->
+  <div class="page" id="pg-mine">
+    <div class="mine-hdr"><img src="https://i.pravatar.cc/72?img=25" class="mine-av"><div class="mine-n">李小姐</div><div class="mine-v">💎 钻卡会员 · 享7折起</div></div>
+
+    <!-- 色彩档案入口 -->
+    <div class="mine-color" onclick="switchTab('color-test')">
+      <div class="mc-icon">🎨</div>
+      <div class="mc-text">
+        <div class="mc-title">我的色彩档案 <span class="season-tag winter" style="font-size:10px">冬型人</span></div>
+        <div class="mc-desc">冷白皮 · 深邃色系 · 高饱和度 · 已完成专业诊断</div>
+      </div>
+      <div class="mc-arrow">›</div>
+    </div>
+
+    <div class="mine-vip"><div class="mv-l">VIP BALANCE</div><div class="mv-n">¥680</div><div class="mv-b">余额 · 积分 4,860</div><div class="mv-tags"><span class="mv-tag">享7折起</span><span class="mv-tag" style="background:rgba(167,139,250,.1);color:var(--winter)">冬型人</span><span class="mv-tag">专属推荐</span></div></div>
+    <div class="mine-stats">
+      <div class="mst"><div class="mst-n">8</div><div class="mst-l">到店次数</div></div>
+      <div class="mst"><div class="mst-n">¥28,680</div><div class="mst-l">累计消费</div></div>
+      <div class="mst"><div class="mst-n">4,860</div><div class="mst-l">积分</div></div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-item" onclick="switchTab('history')"><span class="mi-ic">📜</span><span class="mi-t">我的造型历史</span><span class="mi-r">8次记录 ›</span></div>
+      <div class="menu-item" onclick="switchTab('color-test')"><span class="mi-ic" style="color:var(--winter)">🎨</span><span class="mi-t">色彩诊断档案</span><span class="mi-r" style="color:var(--winter)">冬型人 · 查看 ›</span></div>
+      <div class="menu-item"><span class="mi-ic">💳</span><span class="mi-t">我的优惠券</span><span class="mi-r" style="color:var(--neo-d)">3张可用 ›</span></div>
+      <div class="menu-item"><span class="mi-ic">🔔</span><span class="mi-t">护理提醒</span><span class="mi-r">已开启 ›</span></div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-item"><span class="mi-ic">📦</span><span class="mi-t">我的订单</span><span class="mi-r">查看全部 ›</span></div>
+      <div class="menu-item"><span class="mi-ic">🎁</span><span class="mi-t">我的礼品卡</span><span class="mi-r">¥500 ›</span></div>
+      <div class="menu-item"><span class="mi-ic">⚙️</span><span class="mi-t">设置</span><span class="mi-r">›</span></div>
+      <div class="menu-item"><span class="mi-ic">💁</span><span class="mi-t">专属客服</span><span class="mi-r">›</span></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- Tab栏 -->
+  <div class="tabbar">
+    <button class="tbi active" onclick="switchTab('home',this)"><span class="ic">🏠</span><span>首页</span></button>
+    <button class="tbi" onclick="switchTab('works',this)"><span class="ic">🎨</span><span>作品</span></button>
+    <button class="tbi" onclick="switchTab('book',this)"><span class="ic">📅</span><span>预约</span></button>
+    <button class="tbi" onclick="switchTab('shop',this)"><span class="ic">🛒</span><span>商城</span></button>
+    <button class="tbi" onclick="switchTab('mine',this)"><span class="ic">👤</span><span>我的</span></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Tab切换
+function switchTab(tab,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  var t=document.getElementById('pg-'+tab);
+  if(t){t.classList.add('active');t.scrollTop=0;}
+  document.querySelectorAll('.tbi').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// 城市切换
+function switchCity(btn,city){
+  document.querySelectorAll('.city-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // 筛选造型师分组
+  document.querySelectorAll('.stylist-group').forEach(g=>{
+    if(city==='all'||g.dataset.city===city){
+      g.style.display='block';
+    } else {
+      g.style.display='none';
+    }
+  });
+}
+
+// 造型师门店筛选
+function filterStylistsByStore(btn,store){
+  document.querySelectorAll('.store-filter .sf-tag').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.stylist-group').forEach(g=>{
+    if(store==='all'||g.dataset.city===store){
+      g.style.display='block';
+    } else {
+      g.style.display='none';
+    }
+  });
+}
+
+// 作品类型筛选
+function filterWorkType(btn){
+  btn.closest('.ftags').querySelectorAll('.ftag').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// 作品门店筛选
+function filterWorksStore(btn,store){
+  btn.closest('.store-filter').querySelectorAll('.sf-tag').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// 理发师列表筛选
+function filterStylistsList(btn,store){
+  btn.closest('.store-filter').querySelectorAll('.sf-tag').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleSvc(el){el.classList.toggle('sel');el.querySelector('input').checked=el.classList.contains('sel')}
+function selStylist(el){
+  document.querySelectorAll('.st-sel img').forEach(function(img){img.style.borderColor='var(--border)'});
+  document.querySelectorAll('.st-sel').forEach(function(s){s.classList.remove('active')});
+  el.classList.add('active');
+  el.querySelector('img').style.borderColor='var(--neo)';
+}
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('ftag')){
+    var tags=e.target.closest('.ftags');
+    if(tags)tags.querySelectorAll('.ftag').forEach(function(t){t.classList.remove('active')});
+    e.target.classList.add('active');
+  }
+  if(e.target.classList.contains('sf-tag')){
+    // handled by inline onclick
+  }
+  if(e.target.classList.contains('city-btn')){
+    // handled by inline onclick
+  }
+  if(e.target.classList.contains('book-st')){
+    e.target.closest('.book-store').querySelectorAll('.book-st').forEach(function(s){s.classList.remove('active')});
+    e.target.classList.add('active');
+  }
+});
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000);}
+function updateClock(){var now=new Date();document.getElementById('clock').textContent=now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
+updateClock();setInterval(updateClock,60000);
+</script>
+</body>
+</html>
